@@ -12,7 +12,7 @@
 }
 @foreach (var panel in Model.Panels)
 {
-    <section class="card form-card">
+    <section class="card form-card company-panel">
         <h2>@panel.Company.Name</h2>
         <p>@panel.Company.Code · @panel.Role · @panel.Status</p>
         <p class="muted">Company registered: @(panel.Company.CreatedAt?.ToString("dd MMM yyyy") ?? "Not recorded")</p>
@@ -29,11 +29,11 @@
         }
         @if (panel.CanManage)
         {
-            <details>
+            <details class="company-disclosure">
                 <summary>Members and roles (@panel.Members.Count)</summary>
                 @foreach (var member in panel.Members.OrderBy(m => m.FullName))
                 {
-                    <form asp-action="ReviewMember" method="post">
+                    <form asp-action="ReviewMember" method="post" class="company-member-form">
                         <input type="hidden" name="companyId" value="@panel.Company.Id" />
                         <input type="hidden" name="uid" value="@member.Id" />
                         <input type="hidden" name="requestId" value="@Guid.NewGuid()" />
@@ -52,9 +52,9 @@
                     </form>
                 }
             </details>
-            <details>
+            <details class="company-disclosure">
                 <summary>Warehouses</summary>
-                <form asp-action="AddWarehouse" method="post">
+                <form asp-action="AddWarehouse" method="post" class="company-warehouse-form">
                     <input type="hidden" name="companyId" value="@panel.Company.Id" /><input type="hidden" name="requestId" value="@Guid.NewGuid()" />
                     <div class="field"><label>New warehouse name<input name="name" required maxlength="200" /></label></div>
                     <button class="button primary" type="submit">Add warehouse</button>

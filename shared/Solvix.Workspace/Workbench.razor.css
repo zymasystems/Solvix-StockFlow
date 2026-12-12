@@ -109,7 +109,9 @@
     scrollbar-width: thin;
 }
 
-.connected nav button {
+.connected nav button,
+.connected nav a {
+    display: inline-flex;
     flex: none;
     margin: 0;
     padding: 9px 13px;
@@ -118,9 +120,15 @@
     color: #60737e;
     font-size: .76rem;
     font-weight: 650;
+    text-decoration: none;
 }
 
-.connected nav button.active {
+.connected nav a:hover {
+    background: #f4f7f7;
+    text-decoration: none;
+}
+
+.connected nav :is(button, a).active {
     background: color-mix(in srgb, var(--company-brand) 11%, white);
     color: var(--company-brand-ink);
 }

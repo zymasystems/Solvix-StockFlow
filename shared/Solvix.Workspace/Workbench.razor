@@ -32,7 +32,7 @@
     </section>
     @if (state is not null)
     {
-        <nav class="no-print">@foreach (var tab in tabs) { <button class="@(section == tab ? "active" : "")" @onclick='() => section = tab'>@tab</button> }</nav>
+        <nav class="no-print" aria-label="Live operations">@foreach (var tab in tabs) { <a class="@(section == tab ? "active" : "")" href="?section=@Uri.EscapeDataString(tab)" aria-current="@(section == tab ? "page" : null)">@tab</a> }</nav>
         <section class="kpis no-print"><article><strong>@state.Products.Count</strong> products</article><article><strong>@state.Stock.Sum(s => s.OnHand)</strong> units</article><article><strong>@state.Valuation.ToString("N2")</strong> inventory cost value</article><article><strong>@state.Stock.Count(s => s.NeedsReorder)</strong> low/out of stock</article></section>
         @if (section == "Inventory")
         {
@@ -82,8 +82,7 @@
                 @if (Admin) { <label>Warehouse name<input @bind="warehouseName" /></label><button disabled="@busy" @onclick='() => Run("warehouse.save", new Operation { Name = warehouseName })'>Add warehouse</button> }</section>
             <section><h2>Supplier directory</h2>@foreach (var s in state.Suppliers) { <p>@s.Name · @s.Email · @s.Phone</p> }@if (Admin) { <label>Supplier name<input @bind="supplier.Name" /></label><label>Email<input @bind="supplier.Email" /></label><label>Phone<input @bind="supplier.Reference" /></label><button disabled="@busy" @onclick='() => Run("supplier.save", supplier)'>Save supplier</button> }</section>
             @if (Admin)
-            { <section><h2>Employee approval and assignments</h2>@foreach (var m in state.Members) { <article><h3>@m.FullName</h3><code>@m.Id</code><label>Role<select @bind="m.Role"><option value="staff">Staff</option><option value="admin">Company admin</option></select></label><label>Status<select @bind="m.Status"><option>Pending</option><option>Active</option><option>Inactive</option></select></label>@foreach (var w in state.Warehouses) { <label><input type="checkbox" checked="@m.WarehouseIds.Contains(w.Id)" @onchange="e => Assign(m, w.Id, e.Value is true)" />@w.Name</label> }<button disabled="@busy" @onclick='() => Run("member.review", new Operation { Id = m.Id, Role = m.Role, Status = m.Status, WarehouseIds = m.WarehouseIds.ToList() })'>Save membership</button></article> }</section>
-                <section><h2>Company branding</h2><label>Name<input @bind="brandName" /></label><label>Logo HTTPS URL<input @bind="brandLogo" /></label><label>Theme color<input type="color" @bind="brandColor" /></label><button disabled="@busy" @onclick='() => Run("company.brand", new Operation { Name = brandName, PhotoUrl = brandLogo, Color = brandColor })'>Save branding</button></section> }
+            { <section><h2>Employee approval and assignments</h2>@foreach (var m in state.Members) { <article><h3>@m.FullName</h3><code>@m.Id</code><label>Role<select @bind="m.Role"><option value="staff">Staff</option><option value="admin">Company admin</option></select></label><label>Status<select @bind="m.Status"><option>Pending</option><option>Active</option><option>Inactive</option></select></label>@foreach (var w in state.Warehouses) { <label><input type="checkbox" checked="@m.WarehouseIds.Contains(w.Id)" @onchange="e => Assign(m, w.Id, e.Value is true)" />@w.Name</label> }<button disabled="@busy" @onclick='() => Run("member.review", new Operation { Id = m.Id, Role = m.Role, Status = m.Status, WarehouseIds = m.WarehouseIds.ToList() })'>Save membership</button></article> }</section> }
         }
         @if (manifest is not null)
         { <section class="manifest"><h2>Dispatch manifest · @manifest.Reference</h2><p>@state.Company.Name · @Warehouse(manifest.SourceWarehouseId) · Handler @manifest.HandlerUid · @manifest.Status</p><table><thead><tr><th>SKU</th><th>Product</th><th>Bin</th><th>Qty</th><th>Picked</th></tr></thead><tbody>@foreach (var l in manifest.Lines) { <tr><td>@Product(l.ProductId)?.Sku</td><td>@Product(l.ProductId)?.Name</td><td>@state.Stock.FirstOrDefault(s => s.ProductId == l.ProductId && s.WarehouseId == manifest.SourceWarehouseId)?.Bin</td><td>@l.Quantity</td><td>@l.Picked</td></tr> }</tbody></table><button class="no-print" @onclick='Print'>Print / save PDF</button><button class="no-print" @onclick='() => manifest = null'>Close</button></section> }
@@ -103,7 +102,7 @@
     readonly string[] tabs = { "Inventory", "Receiving", "Dispatch", "Transfers", "Audits", "Movements", "Operations" };
     List<Membership> memberships = new(); Solvix.Contracts.Workspace? state; Dispatch? manifest;
     string companyId = "", warehouseId = "", companyName = "", joinId = "", joinName = "", search = "", section = "Inventory";
-    string scanCode = "", reviewNote = "", warehouseName = "", brandName = "", brandLogo = "", brandColor = "#4f46e5", auditWarehouse = "", newEmail = "", password = "";
+    string scanCode = "", reviewNote = "", warehouseName = "", auditWarehouse = "", newEmail = "", password = "";
     string? message, error; bool busy, disposed; int page, movementPage, generation; double pullY;
     CancellationTokenSource? load;
     Operation product = new(), stock = new(), adjustment = new(), receiving = new() { Quantity = 1 }, supplier = new(), dispatch = new();
@@ -137,7 +136,7 @@
             {
                 var snapshot = await Client.LoadAsync(companyId, warehouseId, search, ct);
                 if (epoch != generation || disposed) return;
-                state = snapshot; brandName = snapshot.Company.Name; brandLogo = snapshot.Company.LogoUrl; brandColor = snapshot.Company.Color;
+                state = snapshot;
             }
         }
         catch (OperationCanceledException) { }

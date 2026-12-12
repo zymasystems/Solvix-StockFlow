@@ -17,15 +17,26 @@ public sealed class WorkspaceController(Solvix.Web.Connected.CompanyMvcContext c
         ViewData["BrandColor"] = CompanyBranding.SafeColor(state?.Company.Color);
         ViewData["BrandForeground"] = CompanyBranding.ForegroundColor(state?.Company.Color);
         ViewData["BrandAccent"] = CompanyBranding.AccentColor(state?.Company.Color);
-        ViewData["Section"] = Request.Path.Value?.Trim('/').Split('/')[0].ToLowerInvariant() switch
+        var requestedSection = Request.Query["section"].ToString().ToLowerInvariant();
+        ViewData["Section"] = requestedSection switch
         {
+            "inventory" => "Inventory",
             "receiving" => "Receiving",
-            "dispatch" or "sales" => "Dispatch",
+            "dispatch" => "Dispatch",
             "transfers" => "Transfers",
             "audits" => "Audits",
-            "reports" => "Movements",
-            "warehouses" or "employees" or "suppliers" or "users" => "Operations",
-            _ => "Inventory"
+            "movements" => "Movements",
+            "operations" => "Operations",
+            _ => Request.Path.Value?.Trim('/').Split('/')[0].ToLowerInvariant() switch
+            {
+                "receiving" => "Receiving",
+                "dispatch" or "sales" => "Dispatch",
+                "transfers" => "Transfers",
+                "audits" => "Audits",
+                "reports" => "Movements",
+                "warehouses" or "employees" or "suppliers" or "users" => "Operations",
+                _ => "Inventory"
+            }
         };
         return View();
     }

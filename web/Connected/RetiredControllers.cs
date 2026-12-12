@@ -14,6 +14,7 @@ public sealed class RetiredControllers : IApplicationFeatureProvider<ControllerF
             "ProfileApiController",
             "CompaniesApiController",
             "WorkspaceController",
+            "SettingsController",
             "CompaniesController",
             "DashboardController", "ProductsController", "SuppliersController",
             "SalesController", "StockController", "ReportsController", "UsersController"

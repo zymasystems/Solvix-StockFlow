@@ -260,6 +260,24 @@
 .company-delete-actions { display:flex; justify-content:flex-end; margin-top:24px; padding-top:20px; border-top:1px solid var(--line); }
 @media(max-width:540px) { .company-delete-actions .button { width:100%; } }
 
+.company-panel { width:100%;max-width:1040px }
+.company-panel>.company-disclosure { margin-top:14px;border:1px solid #e4ebea;border-radius:13px;background:#fff;overflow:hidden }
+.company-disclosure>summary { padding:14px 17px;background:#f8faf9;color:#344d5b;cursor:pointer;font-size:.81rem;font-weight:700;list-style-position:inside }
+.company-disclosure[open]>summary { border-bottom:1px solid #edf1f1 }
+.company-member-form { padding:20px 19px;border-bottom:1px solid #edf1f1 }
+.company-member-form:last-of-type { border-bottom:0 }
+.company-member-form h3 { margin:0 0 5px;color:#213b4b;font-size:.92rem }
+.company-member-form>p { margin:6px 0;color:#70838d;font-size:.76rem;overflow-wrap:anywhere }
+.company-member-form .form-grid { margin-top:14px;gap:0 16px }
+.company-member-form .field { margin-bottom:12px }
+.company-member-form fieldset { display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;padding:12px 14px;border:1px solid #e1e9e8;border-radius:11px }
+.company-member-form legend { padding:0 6px;color:#435b68;font-size:.74rem;font-weight:700 }
+.company-member-form fieldset label { display:inline-flex;align-items:center;gap:8px;margin:0;color:#546a75;font-size:.75rem }
+.company-member-form fieldset input { width:16px;height:16px;min-height:0;margin:0;accent-color:var(--brand-color,#4f46e5) }
+.company-member-form>.button { margin-top:3px }
+.company-warehouse-form { padding:18px 19px 8px }
+.company-warehouse-form .field { max-width:540px;margin-bottom:12px }
+
 .sidebar-bottom { padding-top:16px }
 .sidebar-settings { margin-bottom:12px }
 .app-footer {
