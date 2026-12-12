@@ -10,7 +10,7 @@
 
     <!-- Greeting + Company Context card -->
     <section class="bg-surface-container-low rounded-xl p-space-md shadow-sm relative overflow-hidden">
-        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-gradient-to-br @Inventory.CurrentCompany.ThemeColor opacity-20 pointer-events-none blur-xl"></div>
+        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full opacity-20 pointer-events-none blur-xl" style="background-color:var(--business-brand-color)"></div>
         <div class="flex items-start justify-between relative z-10 gap-space-sm">
             <div class="flex flex-col min-w-0">
                 <div class="flex items-center gap-space-xs mb-1 flex-wrap">
@@ -29,7 +29,7 @@
                 </p>
             </div>
             <button aria-label="Scan barcode directly" @onclick="() => scanning = true"
-                    class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br @Inventory.CurrentCompany.ThemeColor text-white flex items-center justify-center shadow-md active:scale-95 transition-all">
+                    class="flex-shrink-0 w-12 h-12 rounded-xl text-white flex items-center justify-center shadow-md active:scale-95 transition-all" style="background-color:var(--business-brand-color);color:var(--business-brand-foreground)">
                 <span class="material-symbols-outlined text-[24px]">qr_code_scanner</span>
             </button>
         </div>

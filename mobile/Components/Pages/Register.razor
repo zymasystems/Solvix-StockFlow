@@ -5,6 +5,7 @@
 @inject NavigationManager Nav
 @inject InventoryService Inventory
 @inject SessionState Session
+@inject BackendServerSettings BackendServers
 
 <main class="registration-page">
     <div class="registration-frame">
@@ -23,17 +24,27 @@
 
             <section class="registration-card">
                 <div class="registration-card-heading">
-                    <span class="registration-step-count">STEP @step OF 4</span>
+                    <span class="registration-step-count">STEP @step OF 5</span>
                     <h2>@StepTitle</h2>
                     <p>@StepDescription</p>
                 </div>
                 <div class="registration-progress" aria-label="Registration progress">
-                    @for (var i = 1; i <= 4; i++) { <span class="@(i <= step ? "complete" : "")"></span> }
+                    @for (var i = 1; i <= 5; i++) { <span class="@(i <= step ? "complete" : "")"></span> }
                 </div>
-                <div class="registration-step-labels"><span class="@(step == 1 ? "current" : "")">Company</span><span class="@(step == 2 ? "current" : "")">Workspace</span><span class="@(step == 3 ? "current" : "")">Warehouses</span><span class="@(step == 4 ? "current" : "")">Admin</span></div>
+                <div class="registration-step-labels"><span class="@(step == 1 ? "current" : "")">Server</span><span class="@(step == 2 ? "current" : "")">Company</span><span class="@(step == 3 ? "current" : "")">Branding</span><span class="@(step == 4 ? "current" : "")">Warehouses</span><span class="@(step == 5 ? "current" : "")">Admin</span></div>
 
                 <form @onsubmit="SubmitAsync" @onsubmit:preventDefault="true">
                     @if (step == 1)
+                    {
+                        <div class="registration-fields">
+                            <label>Business server website or IP address <span class="required-mark">*</span>
+                                <input type="url" @bind="serverAddress" @bind:event="oninput" autocomplete="url" placeholder="https://inventory.example.com" />
+                            </label>
+                            <p class="registration-hint">Enter the HTTPS address where your company's web workspace is hosted. This mobile app will use the same server for your business data.</p>
+                            @if (!string.IsNullOrWhiteSpace(serverMessage)) { <p class="registration-error"><span class="material-symbols-outlined">error</span>@serverMessage</p> }
+                        </div>
+                    }
+                    else if (step == 2)
                     {
                         <div class="registration-fields">
                             <label>Company name <span class="required-mark">*</span><input autofocus @bind="companyName" @bind:event="oninput" @bind:after="OnCompanyNameChanged" placeholder="e.g. Titan Global Logistics" /></label>
@@ -45,7 +56,7 @@
                             <label>What does your company manage? <span class="optional-mark">Optional</span><textarea @bind="description" rows="3" placeholder="A short description of your business"></textarea></label>
                         </div>
                     }
-                    else if (step == 2)
+                    else if (step == 3)
                     {
                         <div class="registration-fields">
                             <label>Company logo <span class="optional-mark">Optional</span>
@@ -53,6 +64,7 @@
                                 <input type="url" @bind="logoUrl" placeholder="Or paste a hosted logo URL" />
                                 @if (!string.IsNullOrWhiteSpace(logoUrl)) { <img src="@logoUrl" alt="Company logo preview" class="registration-logo-preview" /> }
                             </label>
+                            <label>Brand colour <span class="optional-mark">Used throughout the mobile workspace</span><input type="color" @bind="brandColor" aria-label="Company brand colour" /></label>
                             <div class="registration-field-row">
                                 <label>Company code<input @bind="companyCode" maxlength="6" placeholder="SVX" /></label>
                                 <label>Currency<select @bind="currencySymbol"><option value="R">ZAR · R</option><option value="$">USD · $</option><option value="€">EUR · €</option><option value="£">GBP · £</option></select></label>
@@ -64,7 +76,7 @@
                             <div class="registration-icon-picker"><span>Workspace icon</span><div>@foreach (var icon in Icons) { <button type="button" aria-label="@icon" class="@(selectedIcon == icon ? "selected" : "")" @onclick="() => selectedIcon = icon"><span class="material-symbols-outlined">@icon</span></button> }</div></div>
                         </div>
                     }
-                    else if (step == 3)
+                    else if (step == 4)
                     {
                         <div class="registration-fields">
                             <p class="registration-hint">Add the warehouse and distribution locations this company manages. Your first location will be the default.</p>
@@ -108,7 +120,7 @@
                     <div class="registration-actions">
                         @if (step > 1) { <button type="button" class="registration-back" @onclick="Previous">Back</button> }
                         else { <a href="/login" class="registration-back">Sign in instead</a> }
-                        @if (step < 4) { <button type="button" class="registration-next" @onclick="Next">Continue <span class="material-symbols-outlined">arrow_forward</span></button> }
+                        @if (step < 5) { <button type="button" class="registration-next" @onclick="Next">Continue <span class="material-symbols-outlined">arrow_forward</span></button> }
                         else { <button type="submit" disabled="@busy" class="registration-next">@(busy ? "Creating workspace…" : "Create company workspace") <span class="material-symbols-outlined">@(busy ? "progress_activity" : "arrow_forward")</span></button> }
                     </div>
                 </form>
@@ -126,13 +138,19 @@
     static readonly string[] Icons = { "domain", "local_shipping", "precision_manufacturing", "vaccines", "store", "construction", "memory", "factory" };
     int step = 1;
     bool busy;
-    string companyName = "", industry = "Logistics & Freight", description = "", logoUrl = "", companyCode = "", currencySymbol = "R", companyPhone = "", companyAddress = "", selectedIcon = "local_shipping", adminName = "", workEmail = "", password = "", error = "";
+    string companyName = "", industry = "Logistics & Freight", description = "", logoUrl = "", brandColor = "#4f46e5", serverAddress = "", serverMessage = "", companyCode = "", currencySymbol = "R", companyPhone = "", companyAddress = "", selectedIcon = "local_shipping", adminName = "", workEmail = "", password = "", error = "";
     sealed class WarehouseDraft { public string Name { get; set; } = ""; public string Type { get; set; } = "Distribution warehouse"; public string Capacity { get; set; } = ""; public string Address { get; set; } = ""; public string Manager { get; set; } = ""; public string OperatingHours { get; set; } = ""; public string Phone { get; set; } = ""; public string Email { get; set; } = ""; public string Notes { get; set; } = ""; }
     List<WarehouseDraft> warehouses = new() { new() };
     List<WarehouseDraft> ValidWarehouseDrafts => warehouses.Where(w => !string.IsNullOrWhiteSpace(w.Name)).GroupBy(w => w.Name.Trim(), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
     List<string> ValidWarehouses => ValidWarehouseDrafts.Select(w => w.Name.Trim()).ToList();
-    string StepTitle => step switch { 1 => "Tell us about your company", 2 => "Make the workspace yours", 3 => "Add your warehouses", _ => "Set up your admin account" };
-    string StepDescription => step switch { 1 => "This creates a dedicated inventory workspace for one company.", 2 => "Add the details your team will see across the workspace.", 3 => "You can add or update warehouse locations later.", _ => "You’ll be the company admin and can manage employee access." };
+    string StepTitle => step switch { 1 => "Connect your business server", 2 => "Tell us about your company", 3 => "Make the workspace yours", 4 => "Add your warehouses", _ => "Set up your admin account" };
+    string StepDescription => step switch { 1 => "Connect the mobile app to the web workspace for your business.", 2 => "This creates a dedicated inventory workspace for one company.", 3 => "Add a logo and brand colour for your mobile workspace.", 4 => "You can add or update warehouse locations later.", _ => "You’ll be the company admin and can manage employee access." };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { serverAddress = (await BackendServers.GetBaseAddressAsync()).AbsoluteUri.TrimEnd('/'); }
+        catch (ApiException ex) { serverMessage = ex.Message; }
+    }
 
     void OnCompanyNameChanged()
     {
@@ -159,9 +177,18 @@
     void Next()
     {
         error = "";
-        if (step == 1 && string.IsNullOrWhiteSpace(companyName)) { error = "Enter your company name to continue."; return; }
-        if (step == 3 && ValidWarehouses.Count == 0) { error = "Add at least one warehouse location."; return; }
-        step = Math.Min(4, step + 1);
+        if (step == 1)
+        {
+            try
+            {
+                serverAddress = BackendServers.Save(serverAddress).AbsoluteUri.TrimEnd('/');
+                serverMessage = "";
+            }
+            catch (ApiException ex) { serverMessage = ex.Message; return; }
+        }
+        if (step == 2 && string.IsNullOrWhiteSpace(companyName)) { error = "Enter your company name to continue."; return; }
+        if (step == 4 && ValidWarehouses.Count == 0) { error = "Add at least one warehouse location."; return; }
+        step = Math.Min(5, step + 1);
     }
     async Task SubmitAsync()
     {
@@ -177,7 +204,7 @@
             var names=adminName.Trim().Split(' ',2,StringSplitOptions.RemoveEmptyEntries);
             await Auth.RegisterAsync(workEmail,password,new(){FirstName=names[0],LastName=names.Length>1?names[1]:names[0],Company=companyName,AcceptTerms=true});
             await Auth.SignInAsync(workEmail,password,true);
-            var company=new Company{Name=companyName.Trim(),Code=string.IsNullOrWhiteSpace(companyCode)?"CMP":companyCode.Trim().ToUpperInvariant(),Industry=industry,Description=description,LogoUrl=logoUrl.Trim(),Phone=companyPhone.Trim(),Address=companyAddress.Trim(),CurrencySymbol=currencySymbol,Icon=selectedIcon,Warehouses=ValidWarehouses,DefaultSite=ValidWarehouses[0]};
+            var company=new Company{Name=companyName.Trim(),Code=string.IsNullOrWhiteSpace(companyCode)?"CMP":companyCode.Trim().ToUpperInvariant(),Industry=industry,Description=description,LogoUrl=logoUrl.Trim(),Color=Ui.SafeBrandColor(brandColor),Phone=companyPhone.Trim(),Address=companyAddress.Trim(),CurrencySymbol=currencySymbol,Icon=selectedIcon,Warehouses=ValidWarehouses,DefaultSite=ValidWarehouses[0]};
             foreach(var site in ValidWarehouseDrafts)company.WarehouseProfiles[site.Name.Trim()]=new(){Type=site.Type,Capacity=site.Capacity.Trim(),Address=site.Address.Trim(),Manager=site.Manager.Trim(),OperatingHours=site.OperatingHours.Trim(),Phone=site.Phone.Trim(),Email=site.Email.Trim(),Notes=site.Notes.Trim()};
             await Inventory.AddCompanyAsync(company,Session,registrationRequest);
             Nav.NavigateTo("/dashboard",replace:true);

@@ -32,7 +32,7 @@
                                 @onclick="() => SelectCompany(comp.Id)"
                                 class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 @(isCurrent ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary" : "border-surface-container-highest bg-surface-container-low/60 hover:bg-surface-container-high/50")">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br @comp.ThemeColor flex items-center justify-center text-white shrink-0 shadow-sm">
+                                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm" style="background-color:@Ui.SafeBrandColor(comp.Color);color:@Ui.BrandForegroundColor(comp.Color)">
                                     <span class="material-symbols-outlined text-[24px]">@comp.Icon</span>
                                 </div>
                                 <div class="flex flex-col min-w-0">
@@ -51,7 +51,7 @@
                             </div>
                             @if (isCurrent)
                             {
-                                <div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                                <div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0" style="background-color:@Ui.SafeBrandColor(comp.Color);color:@Ui.BrandForegroundColor(comp.Color)">
                                     <span class="material-symbols-outlined text-[18px]">check</span>
                                 </div>
                             }

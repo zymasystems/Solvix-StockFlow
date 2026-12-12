@@ -10,7 +10,7 @@
     <!-- User Card -->
     <section class="bg-surface-container-low rounded-xl p-space-md shadow-sm flex items-center gap-space-md border border-surface-container-highest/60">
         @if (!string.IsNullOrWhiteSpace(Session.ProfilePictureDataUrl)) { <img src="@Session.ProfilePictureDataUrl" alt="Profile photo" class="profile-avatar-photo" /> }
-        else { <div class="w-14 h-14 rounded-2xl bg-gradient-to-br @Inventory.CurrentCompany.ThemeColor text-white flex items-center justify-center font-bold text-xl shadow-md">@Session.Initials</div> }
+        else { <div class="w-14 h-14 rounded-2xl text-white flex items-center justify-center font-bold text-xl shadow-md" style="background-color:var(--business-brand-color);color:var(--business-brand-foreground)">@Session.Initials</div> }
         <div class="min-w-0 flex-1">
             <h1 class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">@Session.FullName</h1>
             <p class="font-body-sm text-body-sm text-on-surface-variant">@Session.Role • @Session.Terminal</p>
@@ -34,10 +34,11 @@
         <div class="settings-section-title"><span class="material-symbols-outlined">branding_watermark</span><div><h2>Company identity</h2><p>Choose the mark your team sees across this workspace.</p></div></div>
         <div class="company-identity-row">
             @if (!string.IsNullOrWhiteSpace(companyLogo)) { <img src="@companyLogo" alt="Company logo preview" /> }
-            else { <div class="company-icon-preview"><span class="material-symbols-outlined">@companyIcon</span></div> }
+            else { <div class="company-icon-preview" style="background-color:@Ui.SafeBrandColor(companyColor);color:@Ui.BrandForegroundColor(companyColor)"><span class="material-symbols-outlined">@companyIcon</span></div> }
             <label>Workspace logo <small>Optional</small><InputFile OnChange="UploadCompanyLogoAsync" accept="image/png,image/jpeg,image/webp" /><span class="company-logo-help">Up to 2 MB. Without a logo, the selected icon is used.</span></label>
             @if (string.IsNullOrWhiteSpace(companyLogo)) { <label>Workspace icon<select @bind="companyIcon">@foreach (var icon in CompanyIcons) { <option value="@icon">@icon.Replace('_', ' ')</option> }</select></label> }
             else { <button type="button" class="company-clear-logo" @onclick="@(() => companyLogo = string.Empty)">Use icon instead</button> }
+            <label>Brand colour<input type="color" @bind="companyColor" aria-label="Company brand colour" /></label>
         </div>
         <div class="profile-editor-actions"><span class="profile-save-message">@companyMessage</span><button type="button" class="profile-save-button" @onclick="SaveCompanyIdentity">Save company identity</button></div>
     </section>
@@ -84,7 +85,7 @@
                 }
                 else
                 {
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br @Inventory.CurrentCompany.ThemeColor flex items-center justify-center text-white shrink-0 shadow-sm">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm" style="background-color:@Ui.SafeBrandColor(Inventory.CurrentCompany.Color)">
                         <span class="material-symbols-outlined text-[22px]">@Inventory.CurrentCompany.Icon</span>
                     </div>
                 }
@@ -162,11 +163,11 @@
 @inject Solvix.Sims.Services.Authentication.MobileAuthCoordinator Auth
 @code {
     static readonly string[] CompanyIcons = { "local_shipping", "warehouse", "inventory_2", "precision_manufacturing", "domain", "factory", "store", "construction", "vaccines", "forklift" };
-    string profileName = "", profileEmail = "", profilePhoto = "", companyLogo = "", companyIcon = "", profileMessage = "", companyMessage = "";
+    string profileName = "", profileEmail = "", profilePhoto = "", companyLogo = "", companyIcon = "", companyColor = "#4f46e5", profileMessage = "", companyMessage = "";
     protected override void OnInitialized()
     {
         profileName = Session.FullName; profileEmail = Session.Email; profilePhoto = Session.ProfilePictureDataUrl;
-        companyLogo = Inventory.CurrentCompany.LogoUrl; companyIcon = Inventory.CurrentCompany.Icon;
+        companyLogo = Inventory.CurrentCompany.LogoUrl; companyIcon = Inventory.CurrentCompany.Icon; companyColor = Ui.SafeBrandColor(Inventory.CurrentCompany.Color);
     }
 
     async Task UploadCompanyLogoAsync(InputFileChangeEventArgs args)
@@ -197,7 +198,7 @@
     }
     async Task SaveCompanyIdentity()
     {
-        Inventory.CurrentCompany.Icon = companyIcon; Inventory.CurrentCompany.LogoUrl = companyLogo; await Inventory.SaveCompanyAsync(Inventory.CurrentCompany); companyMessage = "Company identity saved.";
+        Inventory.CurrentCompany.Icon = companyIcon; Inventory.CurrentCompany.LogoUrl = companyLogo; Inventory.CurrentCompany.Color = Ui.SafeBrandColor(companyColor); await Inventory.SaveCompanyAsync(Inventory.CurrentCompany); companyMessage = "Company identity saved.";
     }
     void SelectHub(string hub)
     {

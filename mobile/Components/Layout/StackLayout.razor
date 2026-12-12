@@ -4,6 +4,7 @@
 @inject InventoryService Inventory
 
 @* Header with back button, used by Product Details, Stock Adjustment, Stock Out Dispatch *@
+<div class="mobile-app-shell" style="--business-brand-color:@(Ui.SafeBrandColor(Inventory.CurrentCompany.Color));--business-brand-foreground:@(Ui.BrandForegroundColor(Inventory.CurrentCompany.Color))">
 <header class="app-topbar fixed top-0 inset-x-0 z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
     <div class="app-header-content h-14 px-margin flex items-center justify-between gap-space-sm">
         <div class="flex items-center gap-space-xs min-w-0">
@@ -21,6 +22,7 @@
 <main class="app-content app-content-stack flex flex-col relative w-full px-margin pt-[calc(4.5rem+env(safe-area-inset-top,0px))] pb-safe bg-surface">
     @Body
 </main>
+</div>
 
 @code {
     string Title

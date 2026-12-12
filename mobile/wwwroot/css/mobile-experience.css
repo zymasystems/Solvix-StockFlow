@@ -103,6 +103,54 @@
     margin-top: 4px;
 }
 
+.mobile-app-shell {
+    --business-brand-color: #4f46e5;
+    --business-brand-foreground: #ffffff;
+}
+
+.mobile-app-shell .text-primary,
+.mobile-app-shell .text-secondary {
+    color: var(--business-brand-color) !important;
+}
+
+.mobile-app-shell .bg-primary,
+.mobile-app-shell .bg-primary-container {
+    background-color: var(--business-brand-color) !important;
+}
+
+.mobile-app-shell .text-on-primary,
+.mobile-app-shell .text-on-primary-container,
+.mobile-app-shell .company-mark,
+.mobile-app-shell .company-icon-preview {
+    color: var(--business-brand-foreground) !important;
+}
+
+.registration-fields input[type="color"],
+.company-identity-row input[type="color"] {
+    min-height: 44px;
+    padding: 4px;
+    cursor: pointer;
+}
+
+.mobile-app-shell .bg-primary\/5 {
+    background-color: color-mix(in srgb, var(--business-brand-color) 5%, transparent) !important;
+}
+
+.mobile-app-shell .bg-primary\/10 {
+    background-color: color-mix(in srgb, var(--business-brand-color) 10%, transparent) !important;
+}
+
+.mobile-app-shell .border-primary,
+.mobile-app-shell .ring-primary {
+    border-color: var(--business-brand-color) !important;
+    --tw-ring-color: var(--business-brand-color) !important;
+}
+
+.mobile-app-shell .app-nav-content > a[aria-current="page"] {
+    background-color: color-mix(in srgb, var(--business-brand-color) 10%, white);
+    color: var(--business-brand-color) !important;
+}
+
 @media (max-width: 999px) {
     html, body, #app {
         min-height: 100%;

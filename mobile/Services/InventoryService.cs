@@ -163,6 +163,7 @@ public sealed class InventoryService : IDisposable
             c.Id = m.Company.Id;
             c.Name = m.Company.Name;
             c.LogoUrl = m.Company.LogoUrl;
+            c.Color = Ui.SafeBrandColor(m.Company.Color);
             c.Warehouses = new();
             c.WarehouseProfiles = new();
             return c;
@@ -478,11 +479,12 @@ public sealed class InventoryService : IDisposable
             company.Icon,
             company.ThemeColor,
             company.AccentClass,
+            company.Color,
             company.ContactEmail,
             company.EmailDomain,
             company.CurrencySymbol
         };
-        await Execute("company.brand", new() { Name = company.Name, PhotoUrl = company.LogoUrl, Color = snapshot?.Company.Color ?? "#4f46e5", WarehouseId = string.IsNullOrWhiteSpace(company.DefaultSite) ? "" : WarehouseId(company.DefaultSite), UiJson = Encode(display) });
+        await Execute("company.brand", new() { Name = company.Name, PhotoUrl = company.LogoUrl, Color = Ui.SafeBrandColor(company.Color), WarehouseId = string.IsNullOrWhiteSpace(company.DefaultSite) ? "" : WarehouseId(company.DefaultSite), UiJson = Encode(display) });
         await RefreshAsync();
     }
 

@@ -4,7 +4,6 @@
 @inject NavigationManager Nav
 @inject SessionState Session
 @inject InventoryService Inventory
-@inject BackendServerSettings BackendServers
 
 <div class="auth-page flex flex-col w-full min-h-screen py-8 max-w-md mx-auto justify-center">
     
@@ -20,25 +19,6 @@
             Sign in to manage your company inventory, warehouses, and dispatch operations.
         </p>
     </div>
-
-    <section class="server-address-card" aria-labelledby="server-address-title">
-        <div class="server-address-heading">
-            <span class="material-symbols-outlined">dns</span>
-            <div>
-                <h2 id="server-address-title">Business server</h2>
-                <p>Connect this app to your company's web workspace.</p>
-            </div>
-        </div>
-        <label for="serverAddress">Server website or IP address</label>
-        <input id="serverAddress" type="url" @bind="serverAddress" @bind:event="oninput"
-               autocomplete="url" placeholder="https://inventory.example.com" />
-        <p class="server-address-help">Use the HTTPS address where your business web app is hosted. Changes are saved on this device.</p>
-        @if (!string.IsNullOrWhiteSpace(serverMessage))
-        {
-            <p class="server-address-message" role="status">@serverMessage</p>
-        }
-        <button type="button" class="server-address-save" @onclick="SaveServerAddress">Save server address</button>
-    </section>
 
     <!-- Login Card -->
     <div class="bg-surface-container-lowest rounded-2xl shadow-md p-6 border border-surface-container-highest/60 flex flex-col gap-4">
@@ -161,52 +141,10 @@
     bool busy;
     string? error;
     string? loginSuccessMessage;
-    string serverAddress = "";
-    string? serverMessage;
-
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            serverAddress = (await BackendServers.GetBaseAddressAsync()).AbsoluteUri.TrimEnd('/');
-        }
-        catch (ApiException ex)
-        {
-            serverMessage = ex.Message;
-        }
-    }
-
-    async Task SaveServerAddress()
-    {
-        try
-        {
-            serverAddress = BackendServers.Save(serverAddress).AbsoluteUri.TrimEnd('/');
-            serverMessage = "Server address saved on this device.";
-        }
-        catch (ApiException ex)
-        {
-            serverMessage = ex.Message;
-        }
-    }
-
     async Task SignInAsync()
     {
         error = null;
         loginSuccessMessage = null;
-
-        try
-        {
-            if (ApiSettings.ParseBaseAddress(serverAddress) != await BackendServers.GetBaseAddressAsync())
-            {
-                serverMessage = "Save the server address before signing in.";
-                return;
-            }
-        }
-        catch (ApiException ex)
-        {
-            serverMessage = ex.Message;
-            return;
-        }
 
         if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
         {
