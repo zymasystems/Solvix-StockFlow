@@ -1,1 +1,1 @@
-<footer class="app-footer"><span>Solvix StockFlow</span><span>&copy; @DateTime.UtcNow.Year Zyma Systems</span></footer>
+<footer class="app-footer"><span>@(ViewData["CurrentCompany"] is Solvix.Contracts.Company company ? company.Name : "Solvix StockFlow")</span><span>&copy; @DateTime.UtcNow.Year Zyma Systems</span></footer>

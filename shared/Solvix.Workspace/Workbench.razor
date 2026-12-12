@@ -2,8 +2,15 @@
 @inject IJSRuntime JS
 @implements IDisposable
 
-<main style="border-top: 5px solid @(state?.Company.Color ?? "#4f46e5")" class="connected" @ontouchstart="BeginPull" @ontouchend="EndPull" aria-busy="@busy">
-    <header class="no-print"><h1>StockFlow workspace</h1><button disabled="@busy" @onclick='Refresh'>Refresh</button><button @onclick='SignOut'>Sign out</button></header>
+<main style="--company-brand:@Solvix.Contracts.CompanyBranding.SafeColor(state?.Company.Color);--brand-foreground:@Solvix.Contracts.CompanyBranding.ForegroundColor(state?.Company.Color);--company-brand-ink:@Solvix.Contracts.CompanyBranding.AccentColor(state?.Company.Color);border-top:5px solid var(--company-brand)" class="connected" @ontouchstart="BeginPull" @ontouchend="EndPull" aria-busy="@busy">
+    <header class="no-print">
+        <div class="connected-brand">
+            @if (Solvix.Contracts.CompanyBranding.SafeLogoUrl(state?.Company.LogoUrl) is string logo && logo.Length > 0) { <img class="connected-logo" src="@logo" alt="" /> }
+            else { <span class="connected-mark material-symbols-outlined" aria-hidden="true">inventory_2</span> }
+            <div><h1>@(state?.Company.Name ?? "StockFlow workspace")</h1><p>@(state is null ? "Connected inventory operations" : $"{state.Permission.Role} · {state.Warehouses.FirstOrDefault(w => w.Id == warehouseId)?.Name ?? "All warehouses"}")</p></div>
+        </div>
+        <div class="connected-header-actions"><button class="secondary-button" disabled="@busy" @onclick='Refresh'><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Refresh</button><button class="sign-out-button" @onclick='SignOut'><span class="material-symbols-outlined" aria-hidden="true">logout</span>Sign out</button></div>
+    </header>
     @if (message is not null) { <p role="status" class="notice no-print">@message</p> }
     @if (error is not null) { <p role="alert" class="error no-print">@error</p> }
     @if (busy) { <p role="status" class="no-print">Loading…</p> }

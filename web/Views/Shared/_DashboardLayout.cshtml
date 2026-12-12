@@ -1,3 +1,10 @@
+@{
+    var currentCompany = ViewData["CurrentCompany"] as Solvix.Contracts.Company;
+    var brandColor = ViewData["BrandColor"] as string ?? "#4f46e5";
+    var brandForeground = ViewData["BrandForeground"] as string ?? "#ffffff";
+    var brandAccent = Solvix.Contracts.CompanyBranding.AccentColor(brandColor);
+    var warehouseName = ViewData["CurrentWarehouseName"] as string ?? "";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,17 +15,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&amp;display=block" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/landing-style.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
 </head>
-<body class="app-shell">
+<body class="app-shell" style="--brand-color:@brandColor;--brand-foreground:@brandForeground;--brand-accent:@brandAccent">
 <a class="skip-link" href="#main">Skip to content</a>
 <aside class="sidebar" id="sidebar"><partial name="_Sidebar" /></aside>
 <div class="app-body">
     <header class="app-topbar">
-        <button type="button" class="button mobile-menu" data-menu-toggle aria-controls="sidebar" aria-expanded="false">Menu</button>
-        <span class="eyebrow">WORKSPACE / @ViewContext.RouteData.Values["controller"]</span>
-        <div class="topbar-actions"><a asp-controller="Dashboard" asp-action="Index">Overview</a><partial name="_LogoutForm" /></div>
+        <div class="topbar-leading">
+            <button type="button" class="button mobile-menu" data-menu-toggle aria-controls="sidebar" aria-expanded="false"><span class="material-symbols-outlined" aria-hidden="true">menu</span><span class="sr-only">Open navigation</span></button>
+            <div class="topbar-context">
+                <span>@(currentCompany?.Name ?? "Inventory workspace")</span>
+                <small>@(string.IsNullOrWhiteSpace(warehouseName) ? "Company workspace" : warehouseName) <span aria-hidden="true">·</span> @ViewContext.RouteData.Values["controller"]</small>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <a class="topbar-switch" asp-controller="Companies" asp-action="Index"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span><span>Switch workspace</span></a>
+            <partial name="_LogoutForm" />
+        </div>
     </header>
     <main class="page-content" id="main">
         @if (TempData["Success"] is string success) { <div class="notice success" role="status">@success</div> }

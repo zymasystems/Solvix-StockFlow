@@ -12,6 +12,11 @@ public sealed class CompaniesController(CompanyService companies, CompanyMvcCont
     public async Task<IActionResult> Index()
     {
         var state = await context.LoadAsync();
+        ViewData["CurrentCompany"] = state?.Company;
+        ViewData["CurrentWarehouseName"] = state?.Warehouses.FirstOrDefault(w => w.Id == context.WarehouseId)?.Name ?? "";
+        ViewData["BrandColor"] = CompanyBranding.SafeColor(state?.Company.Color);
+        ViewData["BrandForeground"] = CompanyBranding.ForegroundColor(state?.Company.Color);
+        ViewData["BrandAccent"] = CompanyBranding.AccentColor(state?.Company.Color);
         if (HttpContext.Items["Solvix.CompanyFallback"] is string selectedName && !TempData.ContainsKey("Success"))
             TempData["Success"] = "Active company: " + selectedName + ". Open another company below to change it.";
         return View(new CompanySelectionViewModel { Memberships = await companies.CompaniesAsync(context.Uid), Panels = await companies.ManagementPanelsAsync(context.Uid), PendingDeletions = await companies.IsPlatformAdministratorAsync(context.Uid) ? await deletion.PendingAsync(context.Uid) : new(), State = state, WarehouseId = context.WarehouseId });
@@ -98,6 +103,41 @@ public sealed class CompaniesController(CompanyService companies, CompanyMvcCont
         catch (ServiceException e) when (e.StatusCode is 400 or 403 or 404 or 409 or 410)
         {
             ModelState.AddModelError("", e.Message);
+            return await Index();
+        }
+
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Brand(string companyId, string name, string? logoUrl, string color, bool clearLogo, Guid requestId)
+    {
+        try
+        {
+            await companies.EnsurePlatformAdministratorAccessAsync(context.Uid, companyId);
+            await companies.RequireAdministratorAsync(context.Uid, companyId);
+            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 200)
+                throw new ServiceException(400, "Enter a company name no longer than 200 characters.");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(color ?? "", "^#[0-9a-fA-F]{6}$"))
+                throw new ServiceException(400, "Choose a six-digit hex theme color.");
+            if (!CompanyBranding.IsSecureLogoUrl(logoUrl))
+                throw new ServiceException(400, "Enter an HTTPS logo URL or leave it blank.");
+
+            var state = await companies.LoadAsync(context.Uid, companyId, "");
+            var savedLogo = clearLogo ? "" : string.IsNullOrWhiteSpace(logoUrl) ? state.Company.LogoUrl ?? "" : logoUrl.Trim();
+            await companies.ExecuteAsync(context.Uid, companyId, "company.brand", new()
+            {
+                Name = name.Trim(),
+                PhotoUrl = savedLogo,
+                Color = CompanyBranding.SafeColor(color),
+                UiJson = state.Company.UiJson ?? "",
+                RequestId = requestId
+            });
+            TempData["Success"] = "Company branding saved.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (ServiceException error) when (error.StatusCode is 400 or 403 or 404 or 409 or 410)
+        {
+            ModelState.AddModelError("", error.Message);
             return await Index();
         }
     }

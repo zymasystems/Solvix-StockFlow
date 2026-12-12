@@ -53,11 +53,24 @@
                 }
             </details>
             <details>
-                <summary>Company settings and warehouses</summary>
-                <form asp-action="Rename" method="post">
+                <summary>Branding and warehouses</summary>
+                <form asp-action="Brand" method="post" class="company-brand-form">
                     <input type="hidden" name="companyId" value="@panel.Company.Id" /><input type="hidden" name="requestId" value="@Guid.NewGuid()" />
-                    <div class="field"><label>Company name<input name="name" value="@panel.Company.Name" required maxlength="200" /></label></div>
-                    <button class="button" type="submit">Save company name</button>
+                    <div class="brand-preview" style="--brand-color:@Solvix.Contracts.CompanyBranding.SafeColor(panel.Company.Color);--brand-foreground:@Solvix.Contracts.CompanyBranding.ForegroundColor(panel.Company.Color)">
+                        @if (Solvix.Contracts.CompanyBranding.SafeLogoUrl(panel.Company.LogoUrl) is string safeLogo && safeLogo.Length > 0)
+                        { <img src="@safeLogo" alt="" /> }
+                        else
+                        { <span class="brand-preview-mark"><span class="material-symbols-outlined" aria-hidden="true">domain</span></span> }
+                        <div><strong>@panel.Company.Name</strong><small>Company identity preview</small></div>
+                    </div>
+                    <div class="brand-editor">
+                        <div class="field"><label>Company name<input name="name" value="@panel.Company.Name" required maxlength="200" /></label></div>
+                        <div class="field"><label>Logo URL <small>HTTPS only; leave blank to keep the current logo.</small><input type="url" name="logoUrl" maxlength="2048" placeholder="https://example.com/logo.png" /></label></div>
+                        <div class="field brand-color-field"><label>Brand colour<input type="color" name="color" value="@Solvix.Contracts.CompanyBranding.SafeColor(panel.Company.Color)" /></label></div>
+                    </div>
+                    @if (Solvix.Contracts.CompanyBranding.SafeLogoUrl(panel.Company.LogoUrl).Length > 0)
+                    { <label class="brand-clear"><input type="checkbox" name="clearLogo" value="true" /> Remove the current logo</label> }
+                    <button class="button primary" type="submit">Save company branding</button>
                 </form>
                 <form asp-action="AddWarehouse" method="post">
                     <input type="hidden" name="companyId" value="@panel.Company.Id" /><input type="hidden" name="requestId" value="@Guid.NewGuid()" />

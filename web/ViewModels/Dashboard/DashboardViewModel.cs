@@ -18,6 +18,14 @@ public class DashboardViewModel
 
     public int OutOfStockCount { get; set; }
 
+    public int HealthyStockCount { get; set; }
+
+    public long ActivityPeak { get; set; }
+
+    public string CompanyName { get; set; } = string.Empty;
+
+    public string WarehouseName { get; set; } = string.Empty;
+
     public List<Product> LowStockProducts { get; set; } = new();
 
     public List<Sale> RecentSales { get; set; } = new();
@@ -25,4 +33,24 @@ public class DashboardViewModel
     public List<StockAdjustment> RecentAdjustments { get; set; } = new();
 
     public List<CategorySummaryViewModel> Categories { get; set; } = new();
+
+    public List<DailyActivityViewModel> DailyActivity { get; set; } = new();
+
+    public List<RecentActivityViewModel> RecentActivity { get; set; } = new();
+}
+
+public sealed class DailyActivityViewModel
+{
+    public DateTime Date { get; set; }
+    public long InboundUnits { get; set; }
+    public long OutboundUnits { get; set; }
+    public long AdjustmentUnits { get; set; }
+}
+
+public sealed class RecentActivityViewModel
+{
+    public string ProductName { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string Detail { get; set; } = string.Empty;
+    public DateTimeOffset? OccurredAt { get; set; }
 }

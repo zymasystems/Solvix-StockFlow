@@ -5,24 +5,40 @@
     var approvals = controller == "Stock" && action == "Approvals";
     var canApprove = (await Authorization.AuthorizeAsync(User, Policies.CompanyAdmin)).Succeeded;
     var isAdmin = (await Authorization.AuthorizeAsync(User, Policies.WebAdmin)).Succeeded;
-    var items = new[] { ("Dashboard", "Overview"), ("Companies", "Company and warehouse"), ("Products", "Products"), ("Suppliers", "Suppliers"), ("Sales", "Sales & stock out"), ("Stock", "Stock adjustments"), ("Reports", "Inventory reports") };
+    var company = ViewData["CurrentCompany"] as Solvix.Contracts.Company;
+    var logoUrl = Solvix.Contracts.CompanyBranding.SafeLogoUrl(company?.LogoUrl);
+    var items = new[]
+    {
+        ("Dashboard", "Overview", "dashboard"),
+        ("Workspace", "Live operations", "grid_view"),
+        ("Companies", "Company & warehouses", "domain"),
+        ("Products", "Products", "inventory_2"),
+        ("Suppliers", "Suppliers", "local_shipping"),
+        ("Sales", "Sales & stock out", "point_of_sale"),
+        ("Stock", "Stock adjustments", "tune"),
+        ("Reports", "Inventory reports", "monitoring")
+    };
 }
-<a class="brand" asp-controller="Home" asp-action="Index"><img class="brand-logo" src="~/images/solvix-logo.png" asp-append-version="true" width="64" height="32" alt="Solvix" /><span>Solvix <small>STOCKFLOW</small></span></a>
+<a class="brand" asp-controller="Dashboard" asp-action="Index" aria-label="@(company?.Name ?? "Solvix") workspace overview">
+    @if (logoUrl.Length > 0) { <img class="brand-logo business-logo" src="@logoUrl" alt="" /> }
+    else { <span class="brand-mark"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span></span> }
+    <span class="brand-copy"><strong>@(company?.Name ?? "Solvix")</strong><small>STOCKFLOW WORKSPACE</small></span>
+</a>
 <p class="nav-heading">Your workspace</p>
 <nav aria-label="Workspace navigation">
 @foreach (var item in items)
 {
     var active = controller == item.Item1 && !(item.Item1 == "Stock" && approvals);
-    <a class="nav-item @(active ? "active" : "")" asp-controller="@item.Item1" asp-action="Index" aria-current="@(active ? "page" : null)"><span class="nav-dot" aria-hidden="true"></span>@item.Item2</a>
+    <a class="nav-item @(active ? "active" : "")" asp-controller="@item.Item1" asp-action="Index" aria-current="@(active ? "page" : null)"><span class="material-symbols-outlined nav-icon" aria-hidden="true">@item.Item3</span><span>@item.Item2</span></a>
 }
 @if (canApprove)
 {
-    <a class="nav-item @(approvals ? "active" : "")" asp-controller="Stock" asp-action="Approvals" aria-current="@(approvals ? "page" : null)"><span class="nav-dot" aria-hidden="true"></span>Stock approvals</a>
+    <a class="nav-item @(approvals ? "active" : "")" asp-controller="Stock" asp-action="Approvals" aria-current="@(approvals ? "page" : null)"><span class="material-symbols-outlined nav-icon" aria-hidden="true">fact_check</span><span>Stock approvals</span></a>
 }
 @if (isAdmin)
 {
     <p class="nav-heading">Administration</p>
-    <a class="nav-item @(controller == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index" aria-current="@(controller == "Users" ? "page" : null)"><span class="nav-dot" aria-hidden="true"></span>Manage users</a>
+    <a class="nav-item @(controller == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index" aria-current="@(controller == "Users" ? "page" : null)"><span class="material-symbols-outlined nav-icon" aria-hidden="true">manage_accounts</span><span>Manage users</span></a>
 }
 </nav>
-<div class="sidebar-bottom"><span class="badge">@(isAdmin ? "Administrator" : "Staff")</span><p>One place for your inventory.</p></div>
+<div class="sidebar-bottom"><span class="role-badge"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>@(isAdmin ? "Administrator" : "Staff")</span><p>One place for your inventory.</p></div>

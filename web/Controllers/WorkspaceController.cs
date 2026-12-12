@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Solvix.Contracts;
 
 namespace Solvix.Web.Controllers;
 [Authorize(Policy = "CompanyIdentity")]
@@ -11,6 +12,11 @@ public sealed class WorkspaceController(Solvix.Web.Connected.CompanyMvcContext c
         var state = await company.LoadAsync();
         ViewData["CompanyContextId"] = state?.Company.Id;
         ViewData["WarehouseContextId"] = company.WarehouseId;
+        ViewData["CurrentCompany"] = state?.Company;
+        ViewData["CurrentWarehouseName"] = state?.Warehouses.FirstOrDefault(w => w.Id == company.WarehouseId)?.Name ?? "";
+        ViewData["BrandColor"] = CompanyBranding.SafeColor(state?.Company.Color);
+        ViewData["BrandForeground"] = CompanyBranding.ForegroundColor(state?.Company.Color);
+        ViewData["BrandAccent"] = CompanyBranding.AccentColor(state?.Company.Color);
         ViewData["Section"] = Request.Path.Value?.Trim('/').Split('/')[0].ToLowerInvariant() switch
         {
             "receiving" => "Receiving",

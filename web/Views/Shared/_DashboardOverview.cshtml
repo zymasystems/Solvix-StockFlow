@@ -1,12 +1,195 @@
 @model Solvix.Web.ViewModels.Dashboard.DashboardViewModel
-<div class="page-heading"><div><p class="eyebrow">YOUR INVENTORY AT A GLANCE</p><h1>Welcome, @Model.UserDisplayName</h1><p class="muted">A snapshot of your stock and recent recorded activity.</p></div><a class="button primary" asp-controller="Sales" asp-action="Create">Record a sale</a></div>
-<div class="stats-grid"><article class="stat card"><p>Products</p><strong>@Model.TotalProducts.ToString("N0")</strong><small>@Model.TotalUnits.ToString("N0") units on hand</small></article><article class="stat card"><p>Inventory value</p><strong>@Model.InventoryValue.ToString("N2")</strong><small>Based on current unit prices</small></article><article class="stat card"><p>Low stock</p><strong>@Model.LowStockCount.ToString("N0")</strong><small>Available but below threshold</small></article><article class="stat card"><p>Out of stock</p><strong>@Model.OutOfStockCount.ToString("N0")</strong><small>Items needing replenishment</small></article></div>
-<div class="two-columns"><section class="card"><div class="section-heading"><h2>Stock by category</h2><a asp-controller="Products" asp-action="Index">View products →</a></div>
-@if(Model.Categories.Count==0){<p class="empty-state">Add products to see category totals.</p>}else{
-    var maxUnits = Math.Max(1L, Model.Categories.Max(x=>x.StockUnits));
-    foreach(var category in Model.Categories){var width=(100m*category.StockUnits/maxUnits).ToString("0.##",CultureInfo.InvariantCulture);<div class="category-row"><div><strong>@category.Category</strong><span>@category.StockUnits.ToString("N0") units · @category.ProductCount products</span></div><div class="bar-track"><div class="bar-fill" style="width: @(width)%"></div></div></div>}
+@{
+    var totalProducts = Math.Max(0, Model.TotalProducts);
+    var healthyStop = totalProducts == 0 ? 0m : 100m * Model.HealthyStockCount / totalProducts;
+    var lowStop = totalProducts == 0 ? 0m : healthyStop + 100m * Model.LowStockCount / totalProducts;
+    var healthStyle = $"--healthy-stop:{healthyStop.ToString("0.##", CultureInfo.InvariantCulture)}%;--low-stop:{lowStop.ToString("0.##", CultureInfo.InvariantCulture)}%";
+    var company = ViewData["CurrentCompany"] as Solvix.Contracts.Company;
+    var companyLogo = Solvix.Contracts.CompanyBranding.SafeLogoUrl(company?.LogoUrl);
 }
-</section><section class="card"><div class="section-heading"><h2>Replenishment watch</h2><a asp-controller="Stock" asp-action="Adjust">Adjust stock →</a></div>
-@if(Model.LowStockProducts.Count==0){<p class="empty-state">No items on the current low-stock list.</p>}else{<ul class="plain-list">@foreach(var p in Model.LowStockProducts){<li><div><strong>@p.Name</strong><small>@p.Sku · Minimum @p.MinStock</small></div><span class="badge @(p.Stock<=0?"danger":"warning")">@p.Stock on hand</span></li>}</ul>}
-</section></div>
-<section class="card"><div class="section-heading"><h2>Recent stock activity</h2><a asp-controller="Stock" asp-action="History">Full history →</a></div><div class="two-columns flush"><div><h3>Sales & returns</h3>@if(Model.RecentSales.Count==0){<p class="empty-state">No dated sales activity to display.</p>}else{<ul class="plain-list">@foreach(var sale in Model.RecentSales){<li><div><strong>@sale.ProductName</strong><small>@sale.Type · @sale.PerformedByName</small></div><span>@sale.Quantity units</span></li>}</ul>}</div><div><h3>Adjustments</h3>@if(Model.RecentAdjustments.Count==0){<p class="empty-state">No dated adjustments to display.</p>}else{<ul class="plain-list">@foreach(var entry in Model.RecentAdjustments){<li><div><strong>@entry.ProductName</strong><small>@entry.Reason</small></div><span class="badge">@entry.Change</span></li>}</ul>}</div></div><p class="muted small-text">Older records without a confirmed timestamp are available in history but excluded from recent activity.</p></section>
+
+<section class="dashboard-welcome">
+    <div class="welcome-copy">
+        <p class="eyebrow">@(string.IsNullOrWhiteSpace(Model.WarehouseName) ? "COMPANY WORKSPACE" : Model.WarehouseName.ToUpperInvariant()) · LIVE OVERVIEW</p>
+        <h1>Welcome back, @Model.UserDisplayName</h1>
+        <p>Your inventory pulse, movement and priorities — all in one place.</p>
+        <div class="welcome-actions">
+            <a class="button primary" asp-controller="Products" asp-action="Create"><span class="material-symbols-outlined" aria-hidden="true">add_box</span>Add product</a>
+            <a class="button welcome-secondary" asp-controller="Workspace" asp-action="Index"><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>Open operations</a>
+        </div>
+    </div>
+    <div class="welcome-company">
+        <span class="welcome-company-label">CURRENT WORKSPACE</span>
+        @if (companyLogo.Length > 0)
+        {
+            <img class="welcome-company-logo" src="@companyLogo" alt="" />
+        }
+        else
+        {
+            <span class="welcome-company-mark" aria-hidden="true"><span class="material-symbols-outlined">domain</span></span>
+        }
+        <strong>@Model.CompanyName</strong>
+        <span>@Model.WarehouseName</span>
+        <a asp-controller="Companies" asp-action="Index">Switch company or warehouse <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+
+<section class="stats-grid dashboard-stats" aria-label="Inventory summary">
+    <article class="stat card stat-products">
+        <div class="stat-top"><span>PRODUCTS</span><span class="stat-icon material-symbols-outlined" aria-hidden="true">inventory_2</span></div>
+        <strong>@Model.TotalProducts.ToString("N0")</strong>
+        <small>@Model.TotalUnits.ToString("N0") units on hand</small>
+    </article>
+    <article class="stat card stat-value">
+        <div class="stat-top"><span>INVENTORY VALUE</span><span class="stat-icon material-symbols-outlined" aria-hidden="true">payments</span></div>
+        <strong>@Model.InventoryValue.ToString("N2")</strong>
+        <small>Current value at unit cost</small>
+    </article>
+    <article class="stat card stat-suppliers">
+        <div class="stat-top"><span>SUPPLIERS</span><span class="stat-icon material-symbols-outlined" aria-hidden="true">local_shipping</span></div>
+        <strong>@Model.TotalSuppliers.ToString("N0")</strong>
+        <small>Partners in this workspace</small>
+    </article>
+    <article class="stat card stat-risk">
+        <div class="stat-top"><span>NEEDS ATTENTION</span><span class="stat-icon material-symbols-outlined" aria-hidden="true">health_and_safety</span></div>
+        <strong>@((Model.LowStockCount + Model.OutOfStockCount).ToString("N0"))</strong>
+        <small>@Model.LowStockCount.ToString("N0") low · @Model.OutOfStockCount.ToString("N0") out of stock</small>
+    </article>
+</section>
+
+<div class="dashboard-grid dashboard-charts">
+    <section class="card chart-card movement-card" aria-labelledby="movement-title">
+        <div class="section-heading">
+            <div><p class="eyebrow">STOCK FLOW</p><h2 id="movement-title">Inventory movement</h2></div>
+            <span class="chart-period">Last 7 days</span>
+        </div>
+        @if (Model.DailyActivity.All(day => day.InboundUnits + day.OutboundUnits + day.AdjustmentUnits == 0))
+        {
+            <p class="empty-state chart-empty">No dated stock movements in the last seven days.</p>
+        }
+        else
+        {
+            <div class="movement-legend" aria-label="Chart legend">
+                <span><i class="legend-inbound"></i>Received</span>
+                <span><i class="legend-outbound"></i>Dispatched</span>
+                <span><i class="legend-adjustment"></i>Adjustments</span>
+            </div>
+            <div class="movement-chart" role="img" aria-label="Units received, dispatched, and adjusted for each of the last seven days">
+                @foreach (var day in Model.DailyActivity)
+                {
+                    var inboundHeight = (100m * day.InboundUnits / Model.ActivityPeak).ToString("0.##", CultureInfo.InvariantCulture);
+                    var outboundHeight = (100m * day.OutboundUnits / Model.ActivityPeak).ToString("0.##", CultureInfo.InvariantCulture);
+                    var adjustmentHeight = (100m * day.AdjustmentUnits / Model.ActivityPeak).ToString("0.##", CultureInfo.InvariantCulture);
+                    <div class="movement-day" title="@day.Date.ToString("ddd, dd MMM") · Received @day.InboundUnits · Dispatched @day.OutboundUnits · Adjustments @day.AdjustmentUnits">
+                        <div class="movement-bars">
+                            <span class="movement-bar inbound" style="height:@(inboundHeight)%" aria-hidden="true"></span>
+                            <span class="movement-bar outbound" style="height:@(outboundHeight)%" aria-hidden="true"></span>
+                            <span class="movement-bar adjustment" style="height:@(adjustmentHeight)%" aria-hidden="true"></span>
+                        </div>
+                        <span class="movement-day-label">@day.Date.ToString("ddd")</span>
+                    </div>
+                }
+            </div>
+            <div class="chart-footnote"><span>Movement is measured in units</span><a asp-controller="Stock" asp-action="History">View full history <span aria-hidden="true">→</span></a></div>
+        }
+    </section>
+
+    <section class="card health-card" aria-labelledby="health-title">
+        <div class="section-heading">
+            <div><p class="eyebrow">STOCK STATUS</p><h2 id="health-title">Inventory health</h2></div>
+            <a asp-controller="Products" asp-action="Index">View catalog <span aria-hidden="true">→</span></a>
+        </div>
+        @if (totalProducts == 0)
+        {
+            <p class="empty-state chart-empty">Add products to see your stock health.</p>
+        }
+        else
+        {
+            <div class="health-content">
+                <div class="health-ring" role="img" aria-label="@Model.HealthyStockCount healthy, @Model.LowStockCount low stock, @Model.OutOfStockCount out of stock" style="@healthStyle">
+                    <div><strong>@totalProducts.ToString("N0")</strong><span>products</span></div>
+                </div>
+                <ul class="health-legend">
+                    <li><span><i class="health-dot healthy"></i>Healthy</span><strong>@Model.HealthyStockCount.ToString("N0")</strong></li>
+                    <li><span><i class="health-dot low"></i>Low stock</span><strong>@Model.LowStockCount.ToString("N0")</strong></li>
+                    <li><span><i class="health-dot out"></i>Out of stock</span><strong>@Model.OutOfStockCount.ToString("N0")</strong></li>
+                </ul>
+            </div>
+            <a class="health-action" asp-controller="Stock" asp-action="Adjust">Review stock levels <span aria-hidden="true">→</span></a>
+        }
+    </section>
+</div>
+
+<div class="dashboard-grid dashboard-insights">
+    <section class="card category-card">
+        <div class="section-heading">
+            <div><p class="eyebrow">ASSORTMENT</p><h2>Stock by category</h2></div>
+            <a asp-controller="Products" asp-action="Index">All products <span aria-hidden="true">→</span></a>
+        </div>
+        @if (Model.Categories.Count == 0)
+        {
+            <p class="empty-state">Add products to see category totals.</p>
+        }
+        else
+        {
+            var maxUnits = Math.Max(1L, Model.Categories.Max(item => item.StockUnits));
+            foreach (var category in Model.Categories.Take(6))
+            {
+                var width = (100m * Math.Max(0, category.StockUnits) / maxUnits).ToString("0.##", CultureInfo.InvariantCulture);
+                <div class="category-row">
+                    <div class="category-meta"><strong>@category.Category</strong><span>@category.ProductCount products · @category.StockUnits.ToString("N0") units</span></div>
+                    <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:@(width)%"></div></div>
+                </div>
+            }
+        }
+    </section>
+
+    <section class="card replenishment-card">
+        <div class="section-heading">
+            <div><p class="eyebrow">PRIORITIES</p><h2>Replenishment watch</h2></div>
+            <a asp-controller="Stock" asp-action="Adjust">Manage stock <span aria-hidden="true">→</span></a>
+        </div>
+        @if (Model.LowStockProducts.Count == 0)
+        {
+            <p class="empty-state">Everything is above its reorder level.</p>
+        }
+        else
+        {
+            <ul class="plain-list replenishment-list">
+                @foreach (var product in Model.LowStockProducts.Take(5))
+                {
+                    <li>
+                        <span class="priority-marker @(product.Stock <= 0 ? "empty" : "")" aria-hidden="true"><span class="material-symbols-outlined">@(product.Stock <= 0 ? "remove_shopping_cart" : "warning")</span></span>
+                        <div class="priority-product"><strong>@product.Name</strong><small>@product.Sku · Minimum @product.MinStock</small></div>
+                        <span class="badge @(product.Stock <= 0 ? "danger" : "warning")">@(product.Stock <= 0 ? "Out" : product.Stock.ToString("N0") + " left")</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+
+<section class="card recent-card">
+    <div class="section-heading">
+        <div><p class="eyebrow">THE LATEST</p><h2>Recent activity</h2></div>
+        <a asp-controller="Stock" asp-action="History">Open movement history <span aria-hidden="true">→</span></a>
+    </div>
+    @if (Model.RecentActivity.Count == 0)
+    {
+        <p class="empty-state">No dated activity yet. New receipts, dispatches and adjustments will show here.</p>
+    }
+    else
+    {
+        <ul class="activity-list">
+            @foreach (var activity in Model.RecentActivity)
+            {
+                <li>
+                    <span class="activity-icon material-symbols-outlined" aria-hidden="true">@(activity.Description.Contains("receipt", StringComparison.OrdinalIgnoreCase) || activity.Description.Contains("return", StringComparison.OrdinalIgnoreCase) ? "south_west" : "north_east")</span>
+                    <div class="activity-copy"><strong>@activity.ProductName</strong><small>@activity.Description · @activity.Detail</small></div>
+                    <time datetime="@(activity.OccurredAt?.ToString("O"))">@(activity.OccurredAt?.ToLocalTime().ToString("dd MMM · HH:mm") ?? "Time unavailable")</time>
+                </li>
+            }
+        </ul>
+    }
+    <p class="muted small-text dashboard-data-note">Only records with a confirmed timestamp appear in recent activity.</p>
+</section>
