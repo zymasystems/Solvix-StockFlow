@@ -5,6 +5,8 @@ namespace Solvix.Contracts;
 public static class CompanyBranding
 {
     private const string DefaultColor = "#4f46e5";
+    private const int MaximumLogoBytes = 200_000;
+    private static readonly byte[] PngSignature = { 137, 80, 78, 71, 13, 10, 26, 10 };
 
     public static string SafeColor(string? value)
     {
@@ -59,6 +61,24 @@ public static class CompanyBranding
         (value.Length <= 2048 && Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
          uri.Scheme == Uri.UriSchemeHttps && !string.IsNullOrEmpty(uri.Host) &&
          string.IsNullOrEmpty(uri.UserInfo));
+
+    public static bool TryEncodeLogo(ReadOnlySpan<byte> image, out string dataUrl)
+    {
+        dataUrl = "";
+        if (image.Length is 0 or > MaximumLogoBytes)
+            return false;
+
+        string mediaType;
+        if (image.StartsWith(PngSignature))
+            mediaType = "image/png";
+        else if (image.Length >= 3 && image[0] == 0xff && image[1] == 0xd8 && image[2] == 0xff)
+            mediaType = "image/jpeg";
+        else
+            return false;
+
+        dataUrl = $"data:{mediaType};base64,{Convert.ToBase64String(image)}";
+        return true;
+    }
 
     private static double Linearize(double component) =>
         component <= 0.04045 ? component / 12.92 : Math.Pow((component + 0.055) / 1.055, 2.4);

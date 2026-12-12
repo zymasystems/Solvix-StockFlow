@@ -31,7 +31,7 @@
                 <div class="registration-progress" aria-label="Registration progress">
                     @for (var i = 1; i <= 5; i++) { <span class="@(i <= step ? "complete" : "")"></span> }
                 </div>
-                <div class="registration-step-labels"><span class="@(step == 1 ? "current" : "")">Server</span><span class="@(step == 2 ? "current" : "")">Company</span><span class="@(step == 3 ? "current" : "")">Branding</span><span class="@(step == 4 ? "current" : "")">Warehouses</span><span class="@(step == 5 ? "current" : "")">Admin</span></div>
+                <div class="registration-step-labels"><span class="@(step == 1 ? "current" : "")">Server</span><span class="@(step == 2 ? "current" : "")">Company</span><span class="@(step == 3 ? "current" : "")">Details</span><span class="@(step == 4 ? "current" : "")">Warehouses</span><span class="@(step == 5 ? "current" : "")">Admin</span></div>
 
                 <form @onsubmit="SubmitAsync" @onsubmit:preventDefault="true">
                     @if (step == 1)
@@ -59,12 +59,7 @@
                     else if (step == 3)
                     {
                         <div class="registration-fields">
-                            <label>Company logo <span class="optional-mark">Optional</span>
-                                <InputFile OnChange="UploadLogoAsync" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
-                                <input type="url" @bind="logoUrl" placeholder="Or paste a hosted logo URL" />
-                                @if (!string.IsNullOrWhiteSpace(logoUrl)) { <img src="@logoUrl" alt="Company logo preview" class="registration-logo-preview" /> }
-                            </label>
-                            <label>Brand colour <span class="optional-mark">Used throughout the mobile workspace</span><input type="color" @bind="brandColor" aria-label="Company brand colour" /></label>
+                            <p class="registration-hint">Add your company code and contact details. You can set your logo and brand colour later in Settings.</p>
                             <div class="registration-field-row">
                                 <label>Company code<input @bind="companyCode" maxlength="6" placeholder="SVX" /></label>
                                 <label>Currency<select @bind="currencySymbol"><option value="R">ZAR · R</option><option value="$">USD · $</option><option value="€">EUR · €</option><option value="£">GBP · £</option></select></label>
@@ -73,7 +68,6 @@
                                 <label>Business phone <span class="optional-mark">Optional</span><input type="tel" @bind="companyPhone" placeholder="+27 00 000 0000" /></label>
                                 <label>Business address <span class="optional-mark">Optional</span><input @bind="companyAddress" placeholder="City, country" /></label>
                             </div>
-                            <div class="registration-icon-picker"><span>Workspace icon</span><div>@foreach (var icon in Icons) { <button type="button" aria-label="@icon" class="@(selectedIcon == icon ? "selected" : "")" @onclick="() => selectedIcon = icon"><span class="material-symbols-outlined">@icon</span></button> }</div></div>
                         </div>
                     }
                     else if (step == 4)
@@ -135,16 +129,15 @@
 @code {
     Guid registrationRequest=Guid.NewGuid();
     static readonly string[] Industries = { "Logistics & Freight", "Manufacturing", "Retail & Goods", "Healthcare & Pharma", "Robotics & Technology", "Construction & Hardware", "Food & Beverage", "Other" };
-    static readonly string[] Icons = { "domain", "local_shipping", "precision_manufacturing", "vaccines", "store", "construction", "memory", "factory" };
     int step = 1;
     bool busy;
-    string companyName = "", industry = "Logistics & Freight", description = "", logoUrl = "", brandColor = "#4f46e5", serverAddress = "", serverMessage = "", companyCode = "", currencySymbol = "R", companyPhone = "", companyAddress = "", selectedIcon = "local_shipping", adminName = "", workEmail = "", password = "", error = "";
+    string companyName = "", industry = "Logistics & Freight", description = "", serverAddress = "", serverMessage = "", companyCode = "", currencySymbol = "R", companyPhone = "", companyAddress = "", adminName = "", workEmail = "", password = "", error = "";
     sealed class WarehouseDraft { public string Name { get; set; } = ""; public string Type { get; set; } = "Distribution warehouse"; public string Capacity { get; set; } = ""; public string Address { get; set; } = ""; public string Manager { get; set; } = ""; public string OperatingHours { get; set; } = ""; public string Phone { get; set; } = ""; public string Email { get; set; } = ""; public string Notes { get; set; } = ""; }
     List<WarehouseDraft> warehouses = new() { new() };
     List<WarehouseDraft> ValidWarehouseDrafts => warehouses.Where(w => !string.IsNullOrWhiteSpace(w.Name)).GroupBy(w => w.Name.Trim(), StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
     List<string> ValidWarehouses => ValidWarehouseDrafts.Select(w => w.Name.Trim()).ToList();
-    string StepTitle => step switch { 1 => "Connect your business server", 2 => "Tell us about your company", 3 => "Make the workspace yours", 4 => "Add your warehouses", _ => "Set up your admin account" };
-    string StepDescription => step switch { 1 => "Connect the mobile app to the web workspace for your business.", 2 => "This creates a dedicated inventory workspace for one company.", 3 => "Add a logo and brand colour for your mobile workspace.", 4 => "You can add or update warehouse locations later.", _ => "You’ll be the company admin and can manage employee access." };
+    string StepTitle => step switch { 1 => "Connect your business server", 2 => "Tell us about your company", 3 => "Add company details", 4 => "Add your warehouses", _ => "Set up your admin account" };
+    string StepDescription => step switch { 1 => "Connect the mobile app to the web workspace for your business.", 2 => "This creates a dedicated inventory workspace for one company.", 3 => "Set your company code, currency, and contact details. Branding is available in Settings.", 4 => "You can add or update warehouse locations later.", _ => "You’ll be the company admin and can manage employee access." };
 
     protected override async Task OnInitializedAsync()
     {
@@ -159,20 +152,6 @@
     }
     void AddWarehouse() => warehouses.Add(new WarehouseDraft());
     void RemoveWarehouse(int index) { if (warehouses.Count > 1) warehouses.RemoveAt(index); }
-    async Task UploadLogoAsync(InputFileChangeEventArgs args)
-    {
-        try
-        {
-            var file = args.File;
-            if (file.Size > 2 * 1024 * 1024) { error = "Choose a logo smaller than 2 MB."; return; }
-            await using var stream = file.OpenReadStream(2 * 1024 * 1024);
-            using var buffer = new MemoryStream();
-            await stream.CopyToAsync(buffer);
-            logoUrl = CloudImages.Encode(buffer.ToArray());
-            error = "";
-        }
-        catch (Exception) { error = "The logo could not be read. Try another image."; }
-    }
     void Previous() { if (step > 1) step--; error = ""; }
     void Next()
     {
@@ -196,7 +175,6 @@
         if (string.IsNullOrWhiteSpace(adminName)) { error = "Enter the admin’s full name."; return; }
         if (string.IsNullOrWhiteSpace(workEmail) || !workEmail.Contains('@')) { error = "Enter a valid work email."; return; }
         if (string.IsNullOrWhiteSpace(password)) { error = "Create a password for the admin account."; return; }
-        if (string.IsNullOrWhiteSpace(logoUrl) is false && !Uri.TryCreate(logoUrl, UriKind.Absolute, out _)) { error = "Enter a valid logo URL or leave it blank."; return; }
         busy = true;
         await Task.Yield();
         try
@@ -204,7 +182,7 @@
             var names=adminName.Trim().Split(' ',2,StringSplitOptions.RemoveEmptyEntries);
             await Auth.RegisterAsync(workEmail,password,new(){FirstName=names[0],LastName=names.Length>1?names[1]:names[0],Company=companyName,AcceptTerms=true});
             await Auth.SignInAsync(workEmail,password,true);
-            var company=new Company{Name=companyName.Trim(),Code=string.IsNullOrWhiteSpace(companyCode)?"CMP":companyCode.Trim().ToUpperInvariant(),Industry=industry,Description=description,LogoUrl=logoUrl.Trim(),Color=Ui.SafeBrandColor(brandColor),Phone=companyPhone.Trim(),Address=companyAddress.Trim(),CurrencySymbol=currencySymbol,Icon=selectedIcon,Warehouses=ValidWarehouses,DefaultSite=ValidWarehouses[0]};
+            var company=new Company{Name=companyName.Trim(),Code=string.IsNullOrWhiteSpace(companyCode)?"CMP":companyCode.Trim().ToUpperInvariant(),Industry=industry,Description=description,LogoUrl="",Color="#4f46e5",Phone=companyPhone.Trim(),Address=companyAddress.Trim(),CurrencySymbol=currencySymbol,Icon="local_shipping",Warehouses=ValidWarehouses,DefaultSite=ValidWarehouses[0]};
             foreach(var site in ValidWarehouseDrafts)company.WarehouseProfiles[site.Name.Trim()]=new(){Type=site.Type,Capacity=site.Capacity.Trim(),Address=site.Address.Trim(),Manager=site.Manager.Trim(),OperatingHours=site.OperatingHours.Trim(),Phone=site.Phone.Trim(),Email=site.Email.Trim(),Notes=site.Notes.Trim()};
             await Inventory.AddCompanyAsync(company,Session,registrationRequest);
             Nav.NavigateTo("/dashboard",replace:true);

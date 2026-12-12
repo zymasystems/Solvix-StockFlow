@@ -4,6 +4,15 @@
     var brandForeground = ViewData["BrandForeground"] as string ?? "#ffffff";
     var brandAccent = Solvix.Contracts.CompanyBranding.AccentColor(brandColor);
     var warehouseName = ViewData["CurrentWarehouseName"] as string ?? "";
+    var companyLogo = currentCompany?.LogoUrl;
+    var faviconUrl = "";
+    if (!string.IsNullOrWhiteSpace(companyLogo) &&
+        Solvix.Contracts.CompanyBranding.IsSecureLogoUrl(companyLogo) &&
+        Uri.TryCreate(companyLogo, UriKind.Absolute, out var faviconUri) &&
+        faviconUri.Scheme == Uri.UriSchemeHttps)
+    {
+        faviconUrl = companyLogo;
+    }
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -11,7 +20,8 @@
     <meta charset="utf-8" />
     <base href="@Url.Content("~/")" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] · Solvix StockFlow</title>
+    <title>@ViewData["Title"] · @(currentCompany?.Name ?? "Solvix StockFlow")</title>
+    @if (faviconUrl.Length > 0) { <link rel="icon" href="@faviconUrl" /> }
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@@400;500;600;700&amp;display=swap" rel="stylesheet" />

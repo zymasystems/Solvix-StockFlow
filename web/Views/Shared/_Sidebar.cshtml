@@ -3,7 +3,7 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var approvals = controller == "Stock" && action == "Approvals";
-    var canApprove = (await Authorization.AuthorizeAsync(User, Policies.CompanyAdmin)).Succeeded;
+    var canManageCompany = (await Authorization.AuthorizeAsync(User, Policies.CompanyAdmin)).Succeeded;
     var isAdmin = (await Authorization.AuthorizeAsync(User, Policies.WebAdmin)).Succeeded;
     var company = ViewData["CurrentCompany"] as Solvix.Contracts.Company;
     var logoUrl = Solvix.Contracts.CompanyBranding.SafeLogoUrl(company?.LogoUrl);
@@ -31,7 +31,7 @@
     var active = controller == item.Item1 && !(item.Item1 == "Stock" && approvals);
     <a class="nav-item @(active ? "active" : "")" asp-controller="@item.Item1" asp-action="Index" aria-current="@(active ? "page" : null)"><span class="material-symbols-outlined nav-icon" aria-hidden="true">@item.Item3</span><span>@item.Item2</span></a>
 }
-@if (canApprove)
+@if (canManageCompany)
 {
     <a class="nav-item @(approvals ? "active" : "")" asp-controller="Stock" asp-action="Approvals" aria-current="@(approvals ? "page" : null)"><span class="material-symbols-outlined nav-icon" aria-hidden="true">fact_check</span><span>Stock approvals</span></a>
 }
@@ -41,4 +41,13 @@
     <a class="nav-item @(controller == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index" aria-current="@(controller == "Users" ? "page" : null)"><span class="material-symbols-outlined nav-icon" aria-hidden="true">manage_accounts</span><span>Manage users</span></a>
 }
 </nav>
-<div class="sidebar-bottom"><span class="role-badge"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>@(isAdmin ? "Administrator" : "Staff")</span><p>One place for your inventory.</p></div>
+<div class="sidebar-bottom">
+    @if (canManageCompany)
+    {
+        <a class="nav-item sidebar-settings @(controller == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index" aria-current="@(controller == "Settings" ? "page" : null)">
+            <span class="material-symbols-outlined nav-icon" aria-hidden="true">settings</span><span>Settings</span>
+        </a>
+    }
+    <span class="role-badge"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>@(isAdmin ? "Administrator" : "Staff")</span>
+    <p>One place for your inventory.</p>
+</div>

@@ -1,1 +1,12 @@
-<footer class="app-footer"><span>@(ViewData["CurrentCompany"] is Solvix.Contracts.Company company ? company.Name : "Solvix StockFlow")</span><span>&copy; @DateTime.UtcNow.Year Zyma Systems</span></footer>
+<footer class="app-footer">
+    <span class="footer-workspace">@(ViewData["CurrentCompany"] is Solvix.Contracts.Company company ? company.Name : "Solvix StockFlow")</span>
+    <div class="partner-lockup" role="group" aria-label="Made in partnership by Solvix and Zyma Systems">
+        <span class="partner-label">Made in partnership by</span>
+        <span class="partner-logos">
+            <img class="partner-logo partner-solvix" src="~/images/solvix-logo.png" alt="Solvix logo" />
+            <span class="partner-times" aria-hidden="true">×</span>
+            <img class="partner-logo partner-zyma" src="~/images/zyma.svg" alt="Zyma Systems logo" />
+        </span>
+    </div>
+    <span class="footer-copyright">&copy; @DateTime.UtcNow.Year Zyma Systems</span>
+</footer>

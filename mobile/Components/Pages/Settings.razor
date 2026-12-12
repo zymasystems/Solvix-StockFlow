@@ -52,10 +52,35 @@
     </section>
 
     <section class="settings-card">
-        <div class="settings-section-title"><span class="material-symbols-outlined">domain</span><div><h2>Company workspace</h2><p>These preferences apply only to @Inventory.CurrentCompany.Name.</p></div></div>
-        <div class="settings-workspace-grid"><label>Company name<input @bind="companyName" /></label><label>Business phone<input @bind="companyPhone" type="tel" /></label><label>Business address<input @bind="companyAddress" /></label><label>Default warehouse<select @bind="defaultWarehouse">@foreach (var site in Inventory.CurrentCompany.Warehouses) { <option value="@site">@site</option> }</select></label></div>
+        <div class="settings-section-title"><span class="material-symbols-outlined">domain</span><div><h2>Company operations</h2><p>Contact details and default location for @Inventory.CurrentCompany.Name.</p></div></div>
+        <div class="settings-workspace-grid"><label>Business phone<input @bind="companyPhone" type="tel" /></label><label>Default warehouse<select @bind="defaultWarehouse">@foreach (var site in Inventory.CurrentCompany.Warehouses) { <option value="@site">@site</option> }</select></label><label class="workspace-address-field">Business address<input @bind="companyAddress" /></label></div>
         <div class="settings-save-row"><span>@savedMessage</span><button type="button" @onclick="SaveWorkspaceSettings">Save settings</button></div>
         <div class="settings-detail-list"><div><span>Currency</span><b>@Inventory.CurrentCompany.CurrencySymbol</b></div><div><span>Product catalog</span><b>@Inventory.ActiveSkuCount SKUs</b></div></div>
+    </section>
+
+    <section class="settings-card">
+        <div class="settings-section-title"><span class="material-symbols-outlined">branding_watermark</span><div><h2>Company branding</h2><p>Set the identity your team sees across the web and mobile workspace.</p></div></div>
+        @if (Inventory.IsAdministrator)
+        {
+            <div class="settings-workspace-grid company-branding-fields">
+                <label>Company name<input @bind="brandName" maxlength="200" autocomplete="organization" /></label>
+                <label>Logo image URL<input @bind="logoAddress" type="url" maxlength="2048" placeholder="https://example.com/company-logo.png" /><small>HTTPS only. Leave blank to keep the current logo.</small></label>
+            </div>
+            <div class="company-identity-row">
+                @if (!string.IsNullOrWhiteSpace(companyLogo)) { <img src="@companyLogo" alt="Company logo preview" /> }
+                else { <div class="company-icon-preview" style="background-color:@Ui.SafeBrandColor(companyColor);color:@Ui.BrandForegroundColor(companyColor)"><span class="material-symbols-outlined">@companyIcon</span></div> }
+                <label>Upload company logo<InputFile OnChange="UploadCompanyLogoAsync" accept="image/png,image/jpeg,image/webp" /><span class="company-logo-help">PNG, JPG, or WebP · optimized for this workspace</span></label>
+                @if (string.IsNullOrWhiteSpace(companyLogo)) { <label>Workspace icon<select @bind="companyIcon">@foreach (var icon in CompanyIcons) { <option value="@icon">@icon.Replace('_', ' ')</option> }</select></label> }
+                else { <button type="button" class="company-clear-logo" @onclick="ClearCompanyLogo">Remove logo</button> }
+                <label>Brand colour<input type="color" @bind="companyColor" aria-label="Company brand colour" /></label>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(companyMessage)) { <p class="settings-error" role="status">@companyMessage</p> }
+            <div class="settings-save-row"><span></span><button type="button" @onclick="SaveCompanyIdentity">Save company branding</button></div>
+        }
+        else
+        {
+            <p class="server-address-help">Only company administrators can manage the company name, logo, and brand colour.</p>
+        }
     </section>
 
     <section class="settings-card settings-note">
@@ -64,12 +89,15 @@
 </div>
 
 @code {
-    string theme = "light", companyName = "", companyPhone = "", companyAddress = "", defaultWarehouse = "", savedMessage = "", notificationMessage = "", serverAddress = "";
+    static readonly string[] CompanyIcons = { "local_shipping", "warehouse", "inventory_2", "precision_manufacturing", "domain", "factory", "store", "construction", "vaccines", "forklift" };
+    string theme = "light", brandName = "", companyLogo = "", logoAddress = "", companyIcon = "", companyColor = "#4f46e5", companyMessage = "", companyPhone = "", companyAddress = "", defaultWarehouse = "", savedMessage = "", notificationMessage = "", serverAddress = "";
     string? serverMessage;
     bool lowStockAlerts = true, dailySummary, inboundAlerts = true, outboundAlerts = true, dispatchAlerts = true;
     protected override void OnInitialized()
     {
-        companyName = Inventory.CurrentCompany.Name; companyPhone = Inventory.CurrentCompany.Phone; companyAddress = Inventory.CurrentCompany.Address; defaultWarehouse = Inventory.CurrentCompany.DefaultSite;
+        brandName = Inventory.CurrentCompany.Name; companyLogo = Inventory.CurrentCompany.LogoUrl; companyIcon = Inventory.CurrentCompany.Icon; companyColor = Ui.SafeBrandColor(Inventory.CurrentCompany.Color);
+        logoAddress = Uri.TryCreate(companyLogo, UriKind.Absolute, out var logoUri) && logoUri.Scheme == Uri.UriSchemeHttps ? companyLogo : "";
+        companyPhone = Inventory.CurrentCompany.Phone; companyAddress = Inventory.CurrentCompany.Address; defaultWarehouse = Inventory.CurrentCompany.DefaultSite;
         lowStockAlerts = Session.LowStockAlertsEnabled; dailySummary = Session.DailySummaryEnabled;
         inboundAlerts = Session.InboundApprovalNotificationsEnabled; outboundAlerts = Session.OutboundApprovalNotificationsEnabled; dispatchAlerts = Session.DispatchCompletionNotificationsEnabled;
     }
@@ -98,12 +126,53 @@
     }
     async Task SaveWorkspaceSettings()
     {
-        if (string.IsNullOrWhiteSpace(companyName)) { savedMessage = "Enter a company name."; return; }
-        Inventory.CurrentCompany.Name = companyName.Trim(); Inventory.CurrentCompany.Phone = companyPhone.Trim(); Inventory.CurrentCompany.Address = companyAddress.Trim();
+        Inventory.CurrentCompany.Phone = companyPhone.Trim(); Inventory.CurrentCompany.Address = companyAddress.Trim();
         Inventory.CurrentCompany.DefaultSite = defaultWarehouse;
         Session.SwitchCompany(Inventory.CurrentCompany.Id, Inventory.CurrentCompany.Name, Inventory.CurrentCompany.Code, defaultWarehouse, Inventory.CurrentCompany.Icon);
         await Inventory.SaveCompanyAsync(Inventory.CurrentCompany);
         savedMessage = "Workspace settings saved.";
+    }
+    async Task UploadCompanyLogoAsync(InputFileChangeEventArgs args)
+    {
+        try
+        {
+            var file = args.File;
+            if (file.Size > 2 * 1024 * 1024) { companyMessage = "Choose an image smaller than 2 MB."; return; }
+            await using var stream = file.OpenReadStream(2 * 1024 * 1024);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            companyLogo = CloudImages.Encode(buffer.ToArray());
+            logoAddress = "";
+            companyMessage = "";
+        }
+        catch (Exception) { companyMessage = "The company image could not be read. Try a PNG or JPEG."; }
+    }
+    void ClearCompanyLogo()
+    {
+        companyLogo = "";
+        logoAddress = "";
+    }
+    async Task SaveCompanyIdentity()
+    {
+        if (string.IsNullOrWhiteSpace(brandName) || brandName.Trim().Length > 200)
+        {
+            companyMessage = "Enter a company name with no more than 200 characters.";
+            return;
+        }
+        if (!Solvix.Contracts.CompanyBranding.IsSecureLogoUrl(logoAddress))
+        {
+            companyMessage = "Use an HTTPS logo address or leave it blank.";
+            return;
+        }
+        Inventory.CurrentCompany.Name = brandName.Trim();
+        Inventory.CurrentCompany.LogoUrl = string.IsNullOrWhiteSpace(logoAddress) ? companyLogo : logoAddress.Trim();
+        Inventory.CurrentCompany.Icon = companyIcon;
+        Inventory.CurrentCompany.Color = Ui.SafeBrandColor(companyColor);
+        Session.SwitchCompany(Inventory.CurrentCompany.Id, Inventory.CurrentCompany.Name, Inventory.CurrentCompany.Code, Inventory.CurrentCompany.DefaultSite, Inventory.CurrentCompany.Icon);
+        await Inventory.SaveCompanyAsync(Inventory.CurrentCompany);
+        companyLogo = Inventory.CurrentCompany.LogoUrl;
+        logoAddress = Uri.TryCreate(companyLogo, UriKind.Absolute, out var logoUri) && logoUri.Scheme == Uri.UriSchemeHttps ? companyLogo : "";
+        companyMessage = "Company branding saved.";
     }
     void SaveNotificationSettings()
     {

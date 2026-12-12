@@ -23,4 +23,18 @@ public sealed class CompanyBrandingTests
     {
         Assert.Equal(expected, CompanyBranding.IsSecureLogoUrl(value));
     }
+
+    [Fact]
+    public void LogoUploadsAreLimitedToSmallPngAndJpegImages()
+    {
+        var png = new byte[] { 137, 80, 78, 71, 13, 10, 26, 10, 1 };
+        var jpeg = new byte[] { 0xff, 0xd8, 0xff, 1 };
+
+        Assert.True(CompanyBranding.TryEncodeLogo(png, out var pngDataUrl));
+        Assert.Equal("data:image/png;base64," + Convert.ToBase64String(png), pngDataUrl);
+        Assert.True(CompanyBranding.TryEncodeLogo(jpeg, out var jpegDataUrl));
+        Assert.Equal("data:image/jpeg;base64," + Convert.ToBase64String(jpeg), jpegDataUrl);
+        Assert.False(CompanyBranding.TryEncodeLogo(new byte[] { 1, 2, 3 }, out _));
+        Assert.False(CompanyBranding.TryEncodeLogo(new byte[200_001], out _));
+    }
 }

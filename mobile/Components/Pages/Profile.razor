@@ -30,19 +30,6 @@
         <div class="profile-editor-actions"><span class="profile-save-message">@profileMessage</span><button type="button" class="profile-save-button" @onclick="SaveProfile">Save profile</button></div>
     </section>
 
-    <section class="settings-card profile-editor">
-        <div class="settings-section-title"><span class="material-symbols-outlined">branding_watermark</span><div><h2>Company identity</h2><p>Choose the mark your team sees across this workspace.</p></div></div>
-        <div class="company-identity-row">
-            @if (!string.IsNullOrWhiteSpace(companyLogo)) { <img src="@companyLogo" alt="Company logo preview" /> }
-            else { <div class="company-icon-preview" style="background-color:@Ui.SafeBrandColor(companyColor);color:@Ui.BrandForegroundColor(companyColor)"><span class="material-symbols-outlined">@companyIcon</span></div> }
-            <label>Workspace logo <small>Optional</small><InputFile OnChange="UploadCompanyLogoAsync" accept="image/png,image/jpeg,image/webp" /><span class="company-logo-help">Up to 2 MB. Without a logo, the selected icon is used.</span></label>
-            @if (string.IsNullOrWhiteSpace(companyLogo)) { <label>Workspace icon<select @bind="companyIcon">@foreach (var icon in CompanyIcons) { <option value="@icon">@icon.Replace('_', ' ')</option> }</select></label> }
-            else { <button type="button" class="company-clear-logo" @onclick="@(() => companyLogo = string.Empty)">Use icon instead</button> }
-            <label>Brand colour<input type="color" @bind="companyColor" aria-label="Company brand colour" /></label>
-        </div>
-        <div class="profile-editor-actions"><span class="profile-save-message">@companyMessage</span><button type="button" class="profile-save-button" @onclick="SaveCompanyIdentity">Save company identity</button></div>
-    </section>
-
     <section class="desktop-admin-only bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-surface-container-highest/60 flex flex-col gap-3">
         <div><h2 class="font-label-lg text-label-lg font-bold text-on-surface">Desktop admin · Team access</h2><p class="text-xs text-on-surface-variant">Add employees and choose whether each person manages all company warehouses or one site.</p></div>
         @foreach (var employee in Inventory.GetEmployeesForCompany())
@@ -162,23 +149,10 @@
 
 @inject Solvix.Sims.Services.Authentication.MobileAuthCoordinator Auth
 @code {
-    static readonly string[] CompanyIcons = { "local_shipping", "warehouse", "inventory_2", "precision_manufacturing", "domain", "factory", "store", "construction", "vaccines", "forklift" };
-    string profileName = "", profileEmail = "", profilePhoto = "", companyLogo = "", companyIcon = "", companyColor = "#4f46e5", profileMessage = "", companyMessage = "";
+    string profileName = "", profileEmail = "", profilePhoto = "", profileMessage = "";
     protected override void OnInitialized()
     {
         profileName = Session.FullName; profileEmail = Session.Email; profilePhoto = Session.ProfilePictureDataUrl;
-        companyLogo = Inventory.CurrentCompany.LogoUrl; companyIcon = Inventory.CurrentCompany.Icon; companyColor = Ui.SafeBrandColor(Inventory.CurrentCompany.Color);
-    }
-
-    async Task UploadCompanyLogoAsync(InputFileChangeEventArgs args)
-    {
-        try
-        {
-            var file = args.File; if (file.Size > 2 * 1024 * 1024) { companyMessage = "Choose an image smaller than 2 MB."; return; }
-            await using var stream = file.OpenReadStream(2 * 1024 * 1024); using var buffer = new MemoryStream(); await stream.CopyToAsync(buffer);
-            companyLogo = CloudImages.Encode(buffer.ToArray()); companyMessage = "";
-        }
-        catch (Exception) { companyMessage = "The company image could not be read."; }
     }
     async Task UploadProfilePhotoAsync(InputFileChangeEventArgs args)
     {
@@ -195,10 +169,6 @@
         if (string.IsNullOrWhiteSpace(profileName) || string.IsNullOrWhiteSpace(profileEmail) || !profileEmail.Contains('@')) { profileMessage = "Enter a name and valid work email."; return; }
         await Inventory.SaveProfileAsync(profileName.Trim(), profileEmail.Trim(), profilePhoto);
         profileMessage = "Profile saved. Email changes require the verification link.";
-    }
-    async Task SaveCompanyIdentity()
-    {
-        Inventory.CurrentCompany.Icon = companyIcon; Inventory.CurrentCompany.LogoUrl = companyLogo; Inventory.CurrentCompany.Color = Ui.SafeBrandColor(companyColor); await Inventory.SaveCompanyAsync(Inventory.CurrentCompany); companyMessage = "Company identity saved.";
     }
     void SelectHub(string hub)
     {

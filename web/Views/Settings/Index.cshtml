@@ -1,0 +1,92 @@
+@model Solvix.Web.ViewModels.Settings.CompanyBrandSettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+    var brandColor = Solvix.Contracts.CompanyBranding.SafeColor(Model.Color);
+    var brandForeground = Solvix.Contracts.CompanyBranding.ForegroundColor(Model.Color);
+    var company = ViewData["CurrentCompany"] as Solvix.Contracts.Company;
+}
+
+<section class="settings-page">
+    <header class="settings-heading">
+        <div class="settings-heading-icon"><span class="material-symbols-outlined" aria-hidden="true">tune</span></div>
+        <div class="settings-heading-copy">
+            <p class="eyebrow">WORKSPACE SETTINGS</p>
+            <h1>Make it yours</h1>
+            <p>Set the name, logo, and colours your team sees across StockFlow.</p>
+        </div>
+        <span class="settings-company-pill"><span class="material-symbols-outlined" aria-hidden="true">domain</span>@(company?.Name ?? Model.Name)</span>
+    </header>
+
+    <div asp-validation-summary="All" class="validation-summary"></div>
+    <section class="settings-card" aria-labelledby="brand-settings-title">
+        <div class="settings-card-heading">
+            <div>
+                <p class="eyebrow">BRAND IDENTITY</p>
+                <h2 id="brand-settings-title">Company appearance</h2>
+                <p>Updates apply to this company on web and mobile.</p>
+            </div>
+            <span class="settings-scope"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>Company administrators</span>
+        </div>
+
+        <form asp-action="SaveBranding" method="post" enctype="multipart/form-data" class="settings-form">
+            <div class="settings-form-grid">
+                <div class="settings-fields">
+                    <div class="field">
+                        <label asp-for="Name">Company name</label>
+                        <input asp-for="Name" autocomplete="organization" maxlength="200" />
+                        <span asp-validation-for="Name" class="field-validation-error"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="LogoUrl">Logo image URL</label>
+                        <input asp-for="LogoUrl" type="url" maxlength="2048" placeholder="https://example.com/your-logo.png" />
+                        <small>Use an HTTPS address, or upload a PNG/JPEG below. Leave blank to keep your current logo.</small>
+                        <span asp-validation-for="LogoUrl" class="field-validation-error"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="LogoFile">Upload company logo</label>
+                        <input asp-for="LogoFile" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" />
+                        <small>PNG or JPEG, under 200 KB. A transparent background works best.</small>
+                        <span asp-validation-for="LogoFile" class="field-validation-error"></span>
+                    </div>
+                    <div class="field settings-color-field">
+                        <label asp-for="Color">Brand colour</label>
+                        <div class="settings-color-control">
+                            <input asp-for="Color" type="color" />
+                            <span>Used for primary actions and workspace accents.</span>
+                        </div>
+                        <span asp-validation-for="Color" class="field-validation-error"></span>
+                    </div>
+                    @if (Model.HasCurrentLogo)
+                    {
+                        <label class="settings-clear-logo"><input asp-for="ClearLogo" /> Remove the current company logo</label>
+                    }
+                </div>
+
+                <aside class="settings-preview" aria-label="Company branding preview">
+                    <div class="settings-preview-top"><span>PREVIEW</span><span class="settings-preview-live"><i></i> Current workspace</span></div>
+                    <div class="settings-preview-card" style="--preview-brand:@brandColor;--preview-foreground:@brandForeground">
+                        @if (Model.CurrentLogoUrl.Length > 0)
+                        {
+                            <img src="@Model.CurrentLogoUrl" alt="" class="settings-preview-logo" />
+                        }
+                        else
+                        {
+                            <span class="settings-preview-mark"><span class="material-symbols-outlined" aria-hidden="true">domain</span></span>
+                        }
+                        <div class="settings-preview-copy">
+                            <strong>@Model.Name</strong>
+                            <span>Inventory workspace</span>
+                        </div>
+                        <span class="settings-preview-button">Primary action</span>
+                    </div>
+                    <p class="settings-preview-note">Your saved logo and colour will appear in the sidebar, workspace header, and primary actions.</p>
+                </aside>
+            </div>
+
+            <div class="settings-form-actions">
+                <a class="button" asp-controller="Dashboard" asp-action="Index">Cancel</a>
+                <button class="button primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save branding</button>
+            </div>
+        </form>
+    </section>
+</section>

@@ -85,64 +85,6 @@ public sealed class CompaniesController(CompanyService companies, CompanyMvcCont
     }
 
     [HttpPost]
-    public async Task<IActionResult> Rename(string companyId, string name, Guid requestId)
-    {
-        try
-        {
-            await companies.EnsurePlatformAdministratorAccessAsync(context.Uid, companyId);
-            await companies.RequireAdministratorAsync(context.Uid, companyId);
-            var state = await companies.LoadAsync(context.Uid, companyId, "");
-            await companies.ExecuteAsync(context.Uid, companyId, "company.brand", new()
-            {
-                Name = name ?? "", RequestId = requestId,
-                PhotoUrl = state.Company.LogoUrl, Color = state.Company.Color
-            });
-            TempData["Success"] = "Company name updated.";
-            return RedirectToAction(nameof(Index));
-        }
-        catch (ServiceException e) when (e.StatusCode is 400 or 403 or 404 or 409 or 410)
-        {
-            ModelState.AddModelError("", e.Message);
-            return await Index();
-        }
-
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> Brand(string companyId, string name, string? logoUrl, string color, bool clearLogo, Guid requestId)
-    {
-        try
-        {
-            await companies.EnsurePlatformAdministratorAccessAsync(context.Uid, companyId);
-            await companies.RequireAdministratorAsync(context.Uid, companyId);
-            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 200)
-                throw new ServiceException(400, "Enter a company name no longer than 200 characters.");
-            if (!System.Text.RegularExpressions.Regex.IsMatch(color ?? "", "^#[0-9a-fA-F]{6}$"))
-                throw new ServiceException(400, "Choose a six-digit hex theme color.");
-            if (!CompanyBranding.IsSecureLogoUrl(logoUrl))
-                throw new ServiceException(400, "Enter an HTTPS logo URL or leave it blank.");
-
-            var state = await companies.LoadAsync(context.Uid, companyId, "");
-            var savedLogo = clearLogo ? "" : string.IsNullOrWhiteSpace(logoUrl) ? state.Company.LogoUrl ?? "" : logoUrl.Trim();
-            await companies.ExecuteAsync(context.Uid, companyId, "company.brand", new()
-            {
-                Name = name.Trim(),
-                PhotoUrl = savedLogo,
-                Color = CompanyBranding.SafeColor(color),
-                UiJson = state.Company.UiJson ?? "",
-                RequestId = requestId
-            });
-            TempData["Success"] = "Company branding saved.";
-            return RedirectToAction(nameof(Index));
-        }
-        catch (ServiceException error) when (error.StatusCode is 400 or 403 or 404 or 409 or 410)
-        {
-            ModelState.AddModelError("", error.Message);
-            return await Index();
-        }
-    }
-
-    [HttpPost]
     public async Task<IActionResult> ReviewMember(string companyId, string uid, string role, string status, List<string>? warehouseIds, Guid requestId)
     {
         try
