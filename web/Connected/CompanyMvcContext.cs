@@ -103,7 +103,7 @@ public sealed class CompanyPageFilter(CompanyMvcContext company) : IAsyncActionF
             controller.ViewData["CurrentWarehouseName"] = state.Warehouses.FirstOrDefault(w => w.Id == company.WarehouseId)?.Name ?? "";
             controller.ViewData["BrandColor"] = CompanyBranding.SafeColor(state.Company.Color);
             controller.ViewData["BrandForeground"] = CompanyBranding.ForegroundColor(state.Company.Color);
-            controller.ViewData["BrandAccent"] = CompanyBranding.AccentColor(state.Company.Color);
+            controller.ViewData["BrandAccent"] = CompanyBranding.AccentColor(state.Company.Color, state.Company.UiJson);
         }
         await next();
     }

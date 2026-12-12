@@ -9,6 +9,8 @@ public class Company
 	public string Description { get; set; } = "";
 	public string LogoUrl { get; set; } = "";
 	public string Color { get; set; } = "#4f46e5";
+	public string AccentColor { get; set; } = "";
+	public string Tagline { get; set; } = "";
 	public string Phone { get; set; } = "";
 	public string Address { get; set; } = "";
 	public string Icon { get; set; } = "domain"; // Material Symbols name

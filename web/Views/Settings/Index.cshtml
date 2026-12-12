@@ -1,8 +1,9 @@
-@model Solvix.Web.ViewModels.Settings.CompanyBrandSettingsViewModel
+@model Solvix.Web.ViewModels.Settings.SettingsPageViewModel
 @{
     ViewData["Title"] = "Settings";
-    var brandColor = Solvix.Contracts.CompanyBranding.SafeColor(Model.Color);
-    var brandForeground = Solvix.Contracts.CompanyBranding.ForegroundColor(Model.Color);
+    var brandColor = Solvix.Contracts.CompanyBranding.SafeColor(Model.Branding.Color);
+    var brandAccent = Solvix.Contracts.CompanyBranding.SafeAccentColor(brandColor, Model.Branding.AccentColor);
+    var brandForeground = Solvix.Contracts.CompanyBranding.ForegroundColor(brandColor);
     var company = ViewData["CurrentCompany"] as Solvix.Contracts.Company;
 }
 
@@ -12,81 +13,200 @@
         <div class="settings-heading-copy">
             <p class="eyebrow">WORKSPACE SETTINGS</p>
             <h1>Make it yours</h1>
-            <p>Set the name, logo, and colours your team sees across StockFlow.</p>
+            <p>Manage your profile, appearance, connection, and company identity.</p>
         </div>
-        <span class="settings-company-pill"><span class="material-symbols-outlined" aria-hidden="true">domain</span>@(company?.Name ?? Model.Name)</span>
+        <span class="settings-company-pill"><span class="material-symbols-outlined" aria-hidden="true">domain</span>@(company?.Name ?? Model.Branding.Name)</span>
     </header>
 
     <div asp-validation-summary="All" class="validation-summary"></div>
-    <section class="settings-card" aria-labelledby="brand-settings-title">
-        <div class="settings-card-heading">
-            <div>
-                <p class="eyebrow">BRAND IDENTITY</p>
-                <h2 id="brand-settings-title">Company appearance</h2>
-                <p>Updates apply to this company on web and mobile.</p>
-            </div>
-            <span class="settings-scope"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>Company administrators</span>
-        </div>
 
-        <form asp-action="SaveBranding" method="post" enctype="multipart/form-data" class="settings-form">
-            <div class="settings-form-grid">
+    <section class="settings-card settings-theme-card" aria-labelledby="theme-settings-title">
+        <div class="settings-card-heading">
+            <div><p class="eyebrow">PERSONAL APPEARANCE</p><h2 id="theme-settings-title">Workspace theme</h2><p>Choose a light or charcoal dark appearance for this browser.</p></div>
+        </div>
+        <div class="settings-theme-options">
+            <button type="button" class="settings-theme-choice" data-theme-choice="light" aria-pressed="false">
+                <span class="settings-theme-swatch theme-swatch-light"><i></i><i></i><i></i></span>
+                <span><strong>Light</strong><small>Bright and clear</small></span>
+            </button>
+            <button type="button" class="settings-theme-choice" data-theme-choice="dark" aria-pressed="false">
+                <span class="settings-theme-swatch theme-swatch-dark"><i></i><i></i><i></i></span>
+                <span><strong>Charcoal</strong><small>Low-light friendly</small></span>
+            </button>
+        </div>
+    </section>
+
+    <section class="settings-card mobile-connect-card" aria-labelledby="mobile-connect-title">
+        <div class="settings-card-heading">
+            <div><p class="eyebrow">WEB + MOBILE</p><h2 id="mobile-connect-title">Connect the mobile app</h2><p>Use this secure server link to connect a phone or tablet to the same business workspace.</p></div>
+            <span class="settings-scope"><span class="material-symbols-outlined" aria-hidden="true">sync</span>Same company data</span>
+        </div>
+        <div class="mobile-connect-content">
+            <label for="mobile-server-link">Business server link</label>
+            <div class="mobile-server-link-row">
+                <input id="mobile-server-link" type="url" readonly value="@Model.MobileServerUrl" />
+                <button class="button primary" type="button" data-copy-link="#mobile-server-link">Copy link</button>
+            </div>
+            <p class="mobile-copy-status" data-copy-status role="status" aria-live="polite"></p>
+            <ol class="mobile-connect-steps">
+                <li><span>1</span><p>Open StockFlow. During onboarding, enter the server link; if already signed in, open <strong>Settings → Business server</strong>.</p></li>
+                <li><span>2</span><p>Paste the link above and save it. Changing the server signs the mobile app out before reconnecting.</p></li>
+                <li><span>3</span><p>Sign in with an active account, then choose the same company and warehouse.</p></li>
+            </ol>
+            <p class="mobile-connect-note"><span class="material-symbols-outlined" aria-hidden="true">lock</span>Use HTTPS with a trusted certificate. Each user still needs active membership in this company.</p>
+        </div>
+    </section>
+
+    <section class="settings-card" aria-labelledby="profile-settings-title">
+        <div class="settings-card-heading">
+            <div><p class="eyebrow">YOUR ACCOUNT</p><h2 id="profile-settings-title">Profile details</h2><p>Update the name and photo shown to your team.</p></div>
+        </div>
+        <form asp-action="SaveProfile" method="post" enctype="multipart/form-data" class="settings-form">
+            <div class="profile-settings-grid">
                 <div class="settings-fields">
                     <div class="field">
-                        <label asp-for="Name">Company name</label>
-                        <input asp-for="Name" autocomplete="organization" maxlength="200" />
-                        <span asp-validation-for="Name" class="field-validation-error"></span>
+                        <label asp-for="Profile.Name">Display name</label>
+                        <input asp-for="Profile.Name" autocomplete="name" maxlength="200" />
+                        <span asp-validation-for="Profile.Name" class="field-validation-error"></span>
                     </div>
                     <div class="field">
-                        <label asp-for="LogoUrl">Logo image URL</label>
-                        <input asp-for="LogoUrl" type="url" maxlength="2048" placeholder="https://example.com/your-logo.png" />
-                        <small>Use an HTTPS address, or upload a PNG/JPEG below. Leave blank to keep your current logo.</small>
-                        <span asp-validation-for="LogoUrl" class="field-validation-error"></span>
+                        <label asp-for="Profile.Email">Login email</label>
+                        <input asp-for="Profile.Email" readonly />
+                        <small>Contact your account administrator if this login email needs to change.</small>
                     </div>
                     <div class="field">
-                        <label asp-for="LogoFile">Upload company logo</label>
-                        <input asp-for="LogoFile" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" />
-                        <small>PNG or JPEG, under 200 KB. A transparent background works best.</small>
-                        <span asp-validation-for="LogoFile" class="field-validation-error"></span>
+                        <label asp-for="Profile.PhotoUrl">Profile photo URL</label>
+                        <input asp-for="Profile.PhotoUrl" type="url" maxlength="2048" placeholder="https://example.com/profile-photo.jpg" />
+                        <small>Use an HTTPS address, or upload a PNG/JPEG below.</small>
+                        <span asp-validation-for="Profile.PhotoUrl" class="field-validation-error"></span>
                     </div>
-                    <div class="field settings-color-field">
-                        <label asp-for="Color">Brand colour</label>
-                        <div class="settings-color-control">
-                            <input asp-for="Color" type="color" />
-                            <span>Used for primary actions and workspace accents.</span>
-                        </div>
-                        <span asp-validation-for="Color" class="field-validation-error"></span>
+                    <div class="field">
+                        <label asp-for="Profile.PhotoFile">Upload profile photo</label>
+                        <input asp-for="Profile.PhotoFile" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" />
+                        <small>PNG or JPEG, under 200 KB.</small>
+                        <span asp-validation-for="Profile.PhotoFile" class="field-validation-error"></span>
                     </div>
-                    @if (Model.HasCurrentLogo)
+                    @if (Model.Profile.CurrentPhotoUrl.Length > 0)
                     {
-                        <label class="settings-clear-logo"><input asp-for="ClearLogo" /> Remove the current company logo</label>
+                        <label class="settings-clear-logo"><input asp-for="Profile.ClearPhoto" /> Remove the current profile photo</label>
                     }
                 </div>
-
-                <aside class="settings-preview" aria-label="Company branding preview">
-                    <div class="settings-preview-top"><span>PREVIEW</span><span class="settings-preview-live"><i></i> Current workspace</span></div>
-                    <div class="settings-preview-card" style="--preview-brand:@brandColor;--preview-foreground:@brandForeground">
-                        @if (Model.CurrentLogoUrl.Length > 0)
-                        {
-                            <img src="@Model.CurrentLogoUrl" alt="" class="settings-preview-logo" />
-                        }
-                        else
-                        {
-                            <span class="settings-preview-mark"><span class="material-symbols-outlined" aria-hidden="true">domain</span></span>
-                        }
-                        <div class="settings-preview-copy">
-                            <strong>@Model.Name</strong>
-                            <span>Inventory workspace</span>
-                        </div>
-                        <span class="settings-preview-button">Primary action</span>
-                    </div>
-                    <p class="settings-preview-note">Your saved logo and colour will appear in the sidebar, workspace header, and primary actions.</p>
+                <aside class="profile-settings-preview" aria-label="Profile photo preview">
+                    @if (Model.Profile.CurrentPhotoUrl.Length > 0)
+                    {
+                        <img src="@Model.Profile.CurrentPhotoUrl" alt="" />
+                    }
+                    else
+                    {
+                        <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+                    }
+                    <strong>@Model.Profile.Name</strong>
+                    <small>@Model.Profile.Email</small>
                 </aside>
             </div>
-
             <div class="settings-form-actions">
-                <a class="button" asp-controller="Dashboard" asp-action="Index">Cancel</a>
-                <button class="button primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save branding</button>
+                <button class="button primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save profile</button>
             </div>
         </form>
     </section>
+
+    @if (Model.CanManageCompany)
+    {
+        <section class="settings-card" aria-labelledby="brand-settings-title">
+            <div class="settings-card-heading">
+                <div>
+                    <p class="eyebrow">WHITE LABEL</p>
+                    <h2 id="brand-settings-title">Company identity</h2>
+                    <p>Customize the name, logo, icon, tagline, and colours your team sees across web and mobile.</p>
+                </div>
+                <span class="settings-scope"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>Company administrators</span>
+            </div>
+
+            <form asp-action="SaveBranding" method="post" enctype="multipart/form-data" class="settings-form">
+                <div class="settings-form-grid">
+                    <div class="settings-fields">
+                        <div class="field">
+                            <label asp-for="Branding.Name">Company name</label>
+                            <input asp-for="Branding.Name" autocomplete="organization" maxlength="200" />
+                            <span asp-validation-for="Branding.Name" class="field-validation-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Branding.Tagline">Workspace tagline</label>
+                            <input asp-for="Branding.Tagline" maxlength="80" placeholder="A short message for your team" />
+                            <small>Shown below your company name in the workspace.</small>
+                            <span asp-validation-for="Branding.Tagline" class="field-validation-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Branding.LogoUrl">Logo image URL</label>
+                            <input asp-for="Branding.LogoUrl" type="url" maxlength="2048" placeholder="https://example.com/your-logo.png" />
+                            <small>Use an HTTPS address, or upload a PNG/JPEG below. Leave blank to keep your current logo.</small>
+                            <span asp-validation-for="Branding.LogoUrl" class="field-validation-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Branding.LogoFile">Upload company logo</label>
+                            <input asp-for="Branding.LogoFile" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" />
+                            <small>PNG or JPEG, under 200 KB. A transparent background works best.</small>
+                            <span asp-validation-for="Branding.LogoFile" class="field-validation-error"></span>
+                        </div>
+                        <div class="field">
+                            <label asp-for="Branding.Icon">Workspace icon</label>
+                            <select asp-for="Branding.Icon">
+                                @foreach (var icon in Solvix.Contracts.CompanyBranding.AvailableIcons)
+                                {
+                                    <option value="@icon">@icon.Replace('_', ' ')</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Branding.Icon" class="field-validation-error"></span>
+                        </div>
+                        <div class="field settings-color-field">
+                            <label asp-for="Branding.Color">Primary brand colour</label>
+                            <div class="settings-color-control"><input asp-for="Branding.Color" type="color" /><span>Used for primary actions and company marks.</span></div>
+                            <span asp-validation-for="Branding.Color" class="field-validation-error"></span>
+                        </div>
+                        <div class="field settings-color-field">
+                            <label asp-for="Branding.AccentColor">Accent colour</label>
+                            <div class="settings-color-control"><input asp-for="Branding.AccentColor" type="color" /><span>Used for active navigation and secondary highlights.</span></div>
+                            <span asp-validation-for="Branding.AccentColor" class="field-validation-error"></span>
+                        </div>
+                        @if (Model.Branding.HasCurrentLogo)
+                        {
+                            <label class="settings-clear-logo"><input asp-for="Branding.ClearLogo" /> Remove the current company logo</label>
+                        }
+                    </div>
+
+                    <aside class="settings-preview" aria-label="Company branding preview">
+                        <div class="settings-preview-top"><span>PREVIEW</span><span class="settings-preview-live"><i></i> Current workspace</span></div>
+                        <div class="settings-preview-card" style="--preview-brand:@brandColor;--preview-accent:@brandAccent;--preview-foreground:@brandForeground">
+                            @if (Model.Branding.CurrentLogoUrl.Length > 0)
+                            {
+                                <img src="@Model.Branding.CurrentLogoUrl" alt="" class="settings-preview-logo" />
+                            }
+                            else
+                            {
+                                <span class="settings-preview-mark"><span class="material-symbols-outlined" aria-hidden="true">@Model.Branding.Icon</span></span>
+                            }
+                            <div class="settings-preview-copy">
+                                <strong>@Model.Branding.Name</strong>
+                                <span>@(string.IsNullOrWhiteSpace(Model.Branding.Tagline) ? "Inventory workspace" : Model.Branding.Tagline)</span>
+                            </div>
+                            <span class="settings-preview-button">Primary action</span>
+                            <span class="settings-preview-accent">Navigation accent</span>
+                        </div>
+                        <p class="settings-preview-note">Your saved identity appears in web navigation, workspace views, and the connected mobile app.</p>
+                    </aside>
+                </div>
+                <div class="settings-form-actions">
+                    <a class="button" asp-controller="Dashboard" asp-action="Index">Cancel</a>
+                    <button class="button primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save company identity</button>
+                </div>
+            </form>
+        </section>
+    }
+    else
+    {
+        <section class="settings-card settings-note" role="note">
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+            <div><h2>Company branding</h2><p>Company administrators manage the workspace identity. Your profile and appearance settings are available above.</p></div>
+        </section>
+    }
 </section>

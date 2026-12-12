@@ -7,7 +7,7 @@
 <div class="operations-v2">
     <section class="operations-v2-hero">
         <span class="operations-v2-mark"><span class="material-symbols-outlined">@Inventory.CurrentCompany.Icon</span></span>
-        <div class="operations-v2-title"><span class="operations-v2-eyebrow">WAREHOUSE OPERATIONS</span><h1>@Inventory.CurrentCompany.Name</h1><p>Manage receiving, dispatch, and stock at this location.</p></div>
+        <div class="operations-v2-title"><span class="operations-v2-eyebrow">WAREHOUSE OPERATIONS</span><h1>@Inventory.CurrentCompany.Name</h1><p>@(string.IsNullOrWhiteSpace(Inventory.CurrentCompany.Tagline) ? "Manage receiving, dispatch, and stock at this location." : Inventory.CurrentCompany.Tagline)</p></div>
         <label class="operations-v2-warehouse"><span class="material-symbols-outlined">warehouse</span><select value="@Inventory.CurrentWarehouse" @onchange="WarehouseChanged" aria-label="Active warehouse">@foreach (var site in Inventory.CurrentCompany.Warehouses) { <option value="@site">@site</option> }</select><span class="material-symbols-outlined">expand_more</span></label>
     </section>
 

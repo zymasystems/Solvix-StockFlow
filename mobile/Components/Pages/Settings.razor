@@ -64,6 +64,7 @@
         {
             <div class="settings-workspace-grid company-branding-fields">
                 <label>Company name<input @bind="brandName" maxlength="200" autocomplete="organization" /></label>
+                <label>Workspace tagline<input @bind="brandTagline" maxlength="80" placeholder="A short message for your team" /><small>Appears with your company identity in the workspace.</small></label>
                 <label>Logo image URL<input @bind="logoAddress" type="url" maxlength="2048" placeholder="https://example.com/company-logo.png" /><small>HTTPS only. Leave blank to keep the current logo.</small></label>
             </div>
             <div class="company-identity-row">
@@ -73,6 +74,7 @@
                 @if (string.IsNullOrWhiteSpace(companyLogo)) { <label>Workspace icon<select @bind="companyIcon">@foreach (var icon in CompanyIcons) { <option value="@icon">@icon.Replace('_', ' ')</option> }</select></label> }
                 else { <button type="button" class="company-clear-logo" @onclick="ClearCompanyLogo">Remove logo</button> }
                 <label>Brand colour<input type="color" @bind="companyColor" aria-label="Company brand colour" /></label>
+                <label>Accent colour<input type="color" @bind="companyAccentColor" aria-label="Company accent colour" /></label>
             </div>
             @if (!string.IsNullOrWhiteSpace(companyMessage)) { <p class="settings-error" role="status">@companyMessage</p> }
             <div class="settings-save-row"><span></span><button type="button" @onclick="SaveCompanyIdentity">Save company branding</button></div>
@@ -90,12 +92,12 @@
 
 @code {
     static readonly string[] CompanyIcons = { "local_shipping", "warehouse", "inventory_2", "precision_manufacturing", "domain", "factory", "store", "construction", "vaccines", "forklift" };
-    string theme = "light", brandName = "", companyLogo = "", logoAddress = "", companyIcon = "", companyColor = "#4f46e5", companyMessage = "", companyPhone = "", companyAddress = "", defaultWarehouse = "", savedMessage = "", notificationMessage = "", serverAddress = "";
+    string theme = "light", brandName = "", brandTagline = "", companyLogo = "", logoAddress = "", companyIcon = "", companyColor = "#4f46e5", companyAccentColor = "#172a3c", companyMessage = "", companyPhone = "", companyAddress = "", defaultWarehouse = "", savedMessage = "", notificationMessage = "", serverAddress = "";
     string? serverMessage;
     bool lowStockAlerts = true, dailySummary, inboundAlerts = true, outboundAlerts = true, dispatchAlerts = true;
     protected override void OnInitialized()
     {
-        brandName = Inventory.CurrentCompany.Name; companyLogo = Inventory.CurrentCompany.LogoUrl; companyIcon = Inventory.CurrentCompany.Icon; companyColor = Ui.SafeBrandColor(Inventory.CurrentCompany.Color);
+        brandName = Inventory.CurrentCompany.Name; brandTagline = Inventory.CurrentCompany.Tagline; companyLogo = Inventory.CurrentCompany.LogoUrl; companyIcon = Inventory.CurrentCompany.Icon; companyColor = Ui.SafeBrandColor(Inventory.CurrentCompany.Color); companyAccentColor = Solvix.Contracts.CompanyBranding.SafeAccentColor(companyColor, Inventory.CurrentCompany.AccentColor);
         logoAddress = Uri.TryCreate(companyLogo, UriKind.Absolute, out var logoUri) && logoUri.Scheme == Uri.UriSchemeHttps ? companyLogo : "";
         companyPhone = Inventory.CurrentCompany.Phone; companyAddress = Inventory.CurrentCompany.Address; defaultWarehouse = Inventory.CurrentCompany.DefaultSite;
         lowStockAlerts = Session.LowStockAlertsEnabled; dailySummary = Session.DailySummaryEnabled;
@@ -154,9 +156,9 @@
     }
     async Task SaveCompanyIdentity()
     {
-        if (string.IsNullOrWhiteSpace(brandName) || brandName.Trim().Length > 200)
+        if (string.IsNullOrWhiteSpace(brandName) || brandName.Trim().Length > 200 || brandTagline.Trim().Length > 80)
         {
-            companyMessage = "Enter a company name with no more than 200 characters.";
+            companyMessage = "Enter a company name up to 200 characters and a tagline up to 80 characters.";
             return;
         }
         if (!Solvix.Contracts.CompanyBranding.IsSecureLogoUrl(logoAddress))
@@ -165,9 +167,11 @@
             return;
         }
         Inventory.CurrentCompany.Name = brandName.Trim();
+        Inventory.CurrentCompany.Tagline = brandTagline.Trim();
         Inventory.CurrentCompany.LogoUrl = string.IsNullOrWhiteSpace(logoAddress) ? companyLogo : logoAddress.Trim();
         Inventory.CurrentCompany.Icon = companyIcon;
         Inventory.CurrentCompany.Color = Ui.SafeBrandColor(companyColor);
+        Inventory.CurrentCompany.AccentColor = Solvix.Contracts.CompanyBranding.SafeAccentColor(companyColor, companyAccentColor);
         Session.SwitchCompany(Inventory.CurrentCompany.Id, Inventory.CurrentCompany.Name, Inventory.CurrentCompany.Code, Inventory.CurrentCompany.DefaultSite, Inventory.CurrentCompany.Icon);
         await Inventory.SaveCompanyAsync(Inventory.CurrentCompany);
         companyLogo = Inventory.CurrentCompany.LogoUrl;

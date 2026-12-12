@@ -21,6 +21,7 @@
                 const theme = value === 'dark' ? 'dark' : 'light';
                 document.documentElement.classList.toggle('theme-dark', theme === 'dark');
                 localStorage.setItem('solvix-theme', theme);
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#171819' : '#15334c');
             }
         };
         window.solvixTheme.set(window.solvixTheme.get());

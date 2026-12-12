@@ -16,7 +16,7 @@ public sealed class CompaniesController(CompanyService companies, CompanyMvcCont
         ViewData["CurrentWarehouseName"] = state?.Warehouses.FirstOrDefault(w => w.Id == context.WarehouseId)?.Name ?? "";
         ViewData["BrandColor"] = CompanyBranding.SafeColor(state?.Company.Color);
         ViewData["BrandForeground"] = CompanyBranding.ForegroundColor(state?.Company.Color);
-        ViewData["BrandAccent"] = CompanyBranding.AccentColor(state?.Company.Color);
+        ViewData["BrandAccent"] = CompanyBranding.AccentColor(state?.Company.Color, state?.Company.UiJson);
         if (HttpContext.Items["Solvix.CompanyFallback"] is string selectedName && !TempData.ContainsKey("Success"))
             TempData["Success"] = "Active company: " + selectedName + ". Open another company below to change it.";
         return View(new CompanySelectionViewModel { Memberships = await companies.CompaniesAsync(context.Uid), Panels = await companies.ManagementPanelsAsync(context.Uid), PendingDeletions = await companies.IsPlatformAdministratorAsync(context.Uid) ? await deletion.PendingAsync(context.Uid) : new(), State = state, WarehouseId = context.WarehouseId });

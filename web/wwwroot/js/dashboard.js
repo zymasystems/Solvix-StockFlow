@@ -28,3 +28,27 @@ function updateStockHelp() {
         : stockType.value === "Add" ? "Add increases the current stock by this quantity." : "Subtract reduces the current stock by this quantity. Stock cannot become negative.";
 }
 stockType?.addEventListener("change", updateStockHelp); updateStockHelp();
+
+const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
+function applyTheme(value, persist = false) {
+    const theme = value === "dark" ? "dark" : "light";
+    document.documentElement.classList.toggle("theme-dark", theme === "dark");
+    themeButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme)));
+    if (persist) localStorage.setItem("solvix-web-theme", theme);
+}
+themeButtons.forEach(button => button.addEventListener("click", () => applyTheme(button.dataset.themeChoice, true)));
+applyTheme(document.documentElement.classList.contains("theme-dark") ? "dark" : localStorage.getItem("solvix-web-theme") || "light");
+
+document.querySelectorAll("[data-copy-link]").forEach(button => button.addEventListener("click", async () => {
+    const input = document.querySelector(button.dataset.copyLink);
+    const status = document.querySelector("[data-copy-status]");
+    if (!(input instanceof HTMLInputElement) || !status) return;
+    try {
+        await navigator.clipboard.writeText(input.value);
+        status.textContent = "Server link copied.";
+    } catch {
+        input.focus();
+        input.select();
+        status.textContent = "Copy was blocked by the browser. The link is selected so you can copy it manually.";
+    }
+}));

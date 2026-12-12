@@ -32,7 +32,7 @@
     </section>
     @if (state is not null)
     {
-        <nav class="no-print" aria-label="Live operations">@foreach (var tab in tabs) { <a class="@(section == tab ? "active" : "")" href="?section=@Uri.EscapeDataString(tab)" aria-current="@(section == tab ? "page" : null)">@tab</a> }</nav>
+        <nav class="no-print" aria-label="Live operations">@foreach (var tab in tabs) { <a class="@(section == tab ? "active" : "")" href="@($"{WorkspacePath}?section={Uri.EscapeDataString(tab)}")" aria-current="@(section == tab ? "page" : null)">@tab</a> }</nav>
         <section class="kpis no-print"><article><strong>@state.Products.Count</strong> products</article><article><strong>@state.Stock.Sum(s => s.OnHand)</strong> units</article><article><strong>@state.Valuation.ToString("N2")</strong> inventory cost value</article><article><strong>@state.Stock.Count(s => s.NeedsReorder)</strong> low/out of stock</article></section>
         @if (section == "Inventory")
         {
@@ -95,6 +95,7 @@
     [Parameter] public string? InitialWarehouseId { get; set; }
     [Parameter] public string? InitialSection { get; set; }
     [Parameter] public string? InitialSearch { get; set; }
+    [Parameter] public string WorkspacePath { get; set; } = "/Workspace";
     private string? previousSection;
     protected override void OnParametersSet() { if (InitialSection != previousSection) { section = InitialSection ?? "Inventory"; previousSection = InitialSection; } }
     [Parameter] public EventCallback ScanRequested { get; set; }

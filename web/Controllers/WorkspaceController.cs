@@ -16,7 +16,7 @@ public sealed class WorkspaceController(Solvix.Web.Connected.CompanyMvcContext c
         ViewData["CurrentWarehouseName"] = state?.Warehouses.FirstOrDefault(w => w.Id == company.WarehouseId)?.Name ?? "";
         ViewData["BrandColor"] = CompanyBranding.SafeColor(state?.Company.Color);
         ViewData["BrandForeground"] = CompanyBranding.ForegroundColor(state?.Company.Color);
-        ViewData["BrandAccent"] = CompanyBranding.AccentColor(state?.Company.Color);
+        ViewData["BrandAccent"] = CompanyBranding.AccentColor(state?.Company.Color, state?.Company.UiJson);
         var requestedSection = Request.Query["section"].ToString().ToLowerInvariant();
         ViewData["Section"] = requestedSection switch
         {

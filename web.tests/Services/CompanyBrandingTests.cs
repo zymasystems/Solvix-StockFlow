@@ -25,6 +25,26 @@ public sealed class CompanyBrandingTests
     }
 
     [Fact]
+    public void CompanyAppearanceReadsSafeAccentTaglineAndIconFromUiJson()
+    {
+        const string uiJson = """{"accentColor":"#b45309","tagline":"Built for better stock","icon":"warehouse"}""";
+
+        Assert.Equal("#b45309", CompanyBranding.AccentColor("#4f46e5", uiJson));
+        Assert.Equal("Built for better stock", CompanyBranding.WorkspaceTagline(uiJson));
+        Assert.Equal("warehouse", CompanyBranding.WorkspaceIcon(uiJson));
+    }
+
+    [Fact]
+    public void CompanyAppearanceFallsBackForUnsupportedUiValues()
+    {
+        const string uiJson = """{"accentColor":"javascript:alert(1)","tagline":"This tagline is intentionally much too long to be accepted by the company workspace branding settings and should be omitted.","icon":"not-a-real-icon"}""";
+
+        Assert.Equal(CompanyBranding.AccentColor("#172a3c"), CompanyBranding.AccentColor("#172a3c", uiJson));
+        Assert.Empty(CompanyBranding.WorkspaceTagline(uiJson));
+        Assert.Equal("inventory_2", CompanyBranding.WorkspaceIcon(uiJson));
+    }
+
+    [Fact]
     public void LogoUploadsAreLimitedToSmallPngAndJpegImages()
     {
         var png = new byte[] { 137, 80, 78, 71, 13, 10, 26, 10, 1 };

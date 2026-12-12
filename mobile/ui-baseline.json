@@ -3,13 +3,13 @@
   "notes": [
     "This baseline records the refreshed mobile navigation, responsive styling, onboarding server configuration and company white labeling.",
     "StockAudit confirmation wording reflects server-enforced audit approval.",
-    "Routes add authentication, connection feedback and refresh hooks; index and visual assets are hashed.",
+    "Routes add authentication, connection feedback and refresh hooks; index, charcoal theme styling and visual assets are hashed.",
     "Text line endings are normalized for Windows/Linux portability; image bytes remain unchanged."
   ],
   "razor": {
     "Components/_Imports.razor": "c85b4056d44432b6ab75ad2fc627c06d097f3e35ccabe010cf1f3034a8680309",
-    "Components/Layout/TabLayout.razor": "d159df7231a82d4f41e25eeba83f5ab8590e12fc0a8caa6ac43aeae8f224e5e2",
-    "Components/Layout/StackLayout.razor": "7ce30c4383c4ec26f46e4721e449b769829f9b7baf9bd0653865e737d38c040a",
+    "Components/Layout/TabLayout.razor": "4ef57d09949de09b7d7eb4c97201ac9111cdc32b0f3ff848d0fa4efa8424ac4b",
+    "Components/Layout/StackLayout.razor": "244357406f394c632f6e007ef7b845d8af9f27fb2fec0d5f3ac77fe3f3cc23e0",
     "Components/Layout/BlankLayout.razor": "c948e6d957603a9ef705ea23b66f6592bb6a63b7dde3ddab3d5521e0d3e32c14",
     "Components/Pages/CreateDispatch.razor": "fbba7d6dc451c55edc902ebf8f50d3579cbc9c33f661d2385e5ba82dae448222",
     "Components/Pages/Login.razor": "ec8835cb2a113509274b46f2c68d7769f29a86674298706aaf989da289a3c115",
@@ -29,12 +29,12 @@
     "Components/Pages/Register.razor": "f7fa72de8d84fb6bbe30e2b7a228d9d997339b27d5bb7c1fdc84fed73103142d",
     "Components/Pages/ItemIntake.razor": "a77de87da7ebab7bf09d32eac9db89e9469dae524fa74a1be57be31183440aa7",
     "Components/Pages/StockAdjustment.razor": "654a97cdae31061e6654f427290951f60d36c51bf220e224b974ca97594b82a7",
-    "Components/Pages/Settings.razor": "2247698ef700362216495cc32af8aacdf0317d951b00d0dcd38ec661e97b53ff",
+    "Components/Pages/Settings.razor": "afa70760c13686bf2fcb76dd0192af9ec6402881fbe31bcd97da3faf5e011cea",
     "Components/Pages/WarehouseDetails.razor": "2d378bbab50ef5b6082ea222ab30d6ddb769156a604bd7a970f85806b51e177b",
     "Components/Pages/Profile.razor": "ebf9ed716b4b92fd531ad881dcb7a74327d7c215d40636e8745cc01a2d3e2be3",
     "Components/Pages/StagedDispatchApprovals.razor": "951eb62d2d9f47d9ba6bf31a11ff9d07c06a2fb179ab71ac57c75054d2b8ab9c",
     "Components/Pages/Dashboard.razor": "89b7509f8532812ea7777f34d3d804d3e6cd4beb6f761846fedaef13e32cd11e",
-    "Components/Pages/Operations.razor": "f0e40f48ecba3422ad947c0e239afd3177fe22227c95a1c57cc3089d5433e0d1",
+    "Components/Pages/Operations.razor": "b85230b469af53c421e064dfd5388ff05b9e37669bbac9e5b30f65f4c53f50a3",
     "Components/Pages/Achievements.razor": "8e0869b4ef4e796ca50802f46e52ba78f05b63388d9cc37cb6f07a90e4ee4d4b",
     "Components/Pages/StockAudit.razor": "0de588aae315520dc17662fd184b3e845a1e5b8e9d55b54a40ab7c864885beb8",
     "Components/Shared/ProductThumb.razor": "e242ae1608dc3f0ab765e4474625f50296f970774a14b70956972e605b97e6f5",
@@ -65,8 +65,8 @@
     "wwwroot/image/zyma.svg": "5a55801e5f840afbd43975d28db03ee38c917b69cec8c75a65dc3f0906347726",
     "wwwroot/css/app.css": "3f340e00332ef4f42e7f6f1b96f16c4480896035e50df2ab18355b5cb0c73b5d",
     "wwwroot/css/workflows.css": "a8c176ab451f0bd0c3eaef998024380ffe330ad19abe017fa8e3e19fddf874c6",
-    "wwwroot/css/mobile-experience.css": "dc88717513940dd661cbe829dbd943966f0e72025251be4de56a22b86fd07723",
-    "wwwroot/index.html": "0daa9460c1ffa84b94e8b1cec7b6d23eb1efae0a26c4b98abc4575ffd7fb624d",
+    "wwwroot/css/mobile-experience.css": "a2f659ac61919a9582c8b6968b001257e61d7b3a90cd9702243214c47386cab6",
+    "wwwroot/index.html": "c35fdd211160f5b2d598f02cf22b199fe14fbad852dd1205960d21566b5ee515",
     "Resources/AppIcon/appicon.png": "462e3a11773c95dfed341d5ea1c682487902fb23c5f84f24e6c10b01e65161af"
   }
 }

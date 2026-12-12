@@ -318,5 +318,111 @@ html.theme-dark .app-bottom-nav {
 
 html.theme-dark .app-nav-content > a[aria-current="page"] {
     background: #203d3d;
-    color: #72d3bd;
+    color: var(--business-brand-accent, #72d3bd);
+}
+
+.app-nav-content > a[aria-current="page"] {
+    color: var(--business-brand-accent, #334155);
+}
+
+html.theme-dark,
+html.theme-dark body,
+html.theme-dark #app {
+    color-scheme: dark;
+    background: #171819 !important;
+    color: #e7e8e9;
+}
+
+html.theme-dark .bg-surface {
+    background-color: #171819 !important;
+}
+
+html.theme-dark .bg-surface-container-lowest {
+    background-color: #1d1f21 !important;
+}
+
+html.theme-dark .bg-surface-container-low {
+    background-color: #202224 !important;
+}
+
+html.theme-dark .bg-surface-container {
+    background-color: #242628 !important;
+}
+
+html.theme-dark .bg-surface-container-high {
+    background-color: #292b2e !important;
+}
+
+html.theme-dark .bg-surface-container-highest,
+html.theme-dark [class*="bg-surface-container-highest"] {
+    background-color: #303234 !important;
+}
+
+html.theme-dark .text-on-surface {
+    color: #e7e8e9 !important;
+}
+
+html.theme-dark .text-on-surface-variant {
+    color: #b6bbbe !important;
+}
+
+html.theme-dark .text-outline {
+    color: #9da3a7 !important;
+}
+
+html.theme-dark .border-surface-container-highest,
+html.theme-dark [class*="border-surface-container-highest"] {
+    border-color: #414447 !important;
+}
+
+html.theme-dark .app-content,
+html.theme-dark .page-stack {
+    background: #171819;
+    color: #e7e8e9;
+}
+
+html.theme-dark .app-topbar,
+html.theme-dark .app-bottom-nav,
+html.theme-dark .app-nav-content {
+    border-color: #343638 !important;
+    background: #1e2022 !important;
+}
+
+html.theme-dark .app-nav-content > a[aria-current="page"] {
+    background: #303234;
+    color: var(--business-brand-accent, #72d3bd);
+}
+
+html.theme-dark .settings-card,
+html.theme-dark .page-heading-card,
+html.theme-dark .workflow-card,
+html.theme-dark .inventory-card,
+html.theme-dark .product-card,
+html.theme-dark .warehouse-card,
+html.theme-dark .supplier-card,
+html.theme-dark .operation-card {
+    border-color: #37393c !important;
+    background: #202224 !important;
+    color: #e7e8e9;
+}
+
+html.theme-dark :is(h1, h2, h3, h4, label, .settings-section-title, .page-heading-card h1, .page-heading-card h2) {
+    color: #e7e8e9;
+}
+
+html.theme-dark :is(.settings-section-title p, .page-heading-card p, .server-address-help, .settings-card small) {
+    color: #a5aaad;
+}
+
+html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html.theme-dark select,
+html.theme-dark textarea {
+    border-color: #484b4e !important;
+    background: #292b2e !important;
+    color: #e7e8e9 !important;
+}
+
+html.theme-dark input::placeholder,
+html.theme-dark textarea::placeholder {
+    color: #92989c;
 }

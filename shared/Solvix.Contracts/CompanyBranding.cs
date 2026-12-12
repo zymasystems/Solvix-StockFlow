@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Text.Json;
 
 namespace Solvix.Contracts;
 
@@ -7,16 +8,39 @@ public static class CompanyBranding
     private const string DefaultColor = "#4f46e5";
     private const int MaximumLogoBytes = 200_000;
     private static readonly byte[] PngSignature = { 137, 80, 78, 71, 13, 10, 26, 10 };
+    private static readonly string[] BrandIcons =
+    {
+        "local_shipping", "warehouse", "inventory_2", "precision_manufacturing",
+        "domain", "factory", "store", "construction", "vaccines", "forklift"
+    };
+
+    public static IReadOnlyList<string> AvailableIcons => BrandIcons;
 
     public static string SafeColor(string? value)
     {
-        if (value is not { Length: 7 } || value[0] != '#')
-            return DefaultColor;
-        for (var index = 1; index < value.Length; index++)
-            if (!Uri.IsHexDigit(value[index]))
-                return DefaultColor;
-        return value;
+        return IsHexColor(value) ? value! : DefaultColor;
     }
+
+    public static string SafeAccentColor(string? primaryColor, string? accentColor) =>
+        IsHexColor(accentColor) ? accentColor! : AccentColor(primaryColor);
+
+    public static string AccentColor(string? primaryColor, string? uiJson) =>
+        SafeAccentColor(primaryColor, ReadUiString(uiJson, "accentColor"));
+
+    public static string WorkspaceTagline(string? uiJson)
+    {
+        var value = ReadUiString(uiJson, "tagline").Trim();
+        return value.Length <= 80 ? value : "";
+    }
+
+    public static string WorkspaceIcon(string? uiJson) =>
+        SafeWorkspaceIcon(ReadUiString(uiJson, "icon"));
+
+    public static string SafeWorkspaceIcon(string? value) =>
+        BrandIcons.Contains(value, StringComparer.Ordinal) ? value! : "inventory_2";
+
+    public static bool IsWorkspaceIcon(string? value) =>
+        BrandIcons.Contains(value, StringComparer.Ordinal);
 
     public static string ForegroundColor(string? value)
     {
@@ -82,4 +106,26 @@ public static class CompanyBranding
 
     private static double Linearize(double component) =>
         component <= 0.04045 ? component / 12.92 : Math.Pow((component + 0.055) / 1.055, 2.4);
+
+    private static bool IsHexColor(string? value)
+    {
+        if (value is not { Length: 7 } || value[0] != '#')
+            return false;
+        for (var index = 1; index < value.Length; index++)
+            if (!Uri.IsHexDigit(value[index]))
+                return false;
+        return true;
+    }
+
+    private static string ReadUiString(string? uiJson, string property)
+    {
+        if (string.IsNullOrWhiteSpace(uiJson))
+            return "";
+        using var document = JsonDocument.Parse(uiJson);
+        return document.RootElement.ValueKind == JsonValueKind.Object &&
+            document.RootElement.TryGetProperty(property, out var value) &&
+            value.ValueKind == JsonValueKind.String
+                ? value.GetString() ?? ""
+                : "";
+    }
 }

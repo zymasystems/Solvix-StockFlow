@@ -2,7 +2,7 @@
     var currentCompany = ViewData["CurrentCompany"] as Solvix.Contracts.Company;
     var brandColor = ViewData["BrandColor"] as string ?? "#4f46e5";
     var brandForeground = ViewData["BrandForeground"] as string ?? "#ffffff";
-    var brandAccent = Solvix.Contracts.CompanyBranding.AccentColor(brandColor);
+    var brandAccent = Solvix.Contracts.CompanyBranding.AccentColor(brandColor, currentCompany?.UiJson);
     var warehouseName = ViewData["CurrentWarehouseName"] as string ?? "";
     var companyLogo = currentCompany?.LogoUrl;
     var faviconUrl = "";
@@ -20,6 +20,7 @@
     <meta charset="utf-8" />
     <base href="@Url.Content("~/")" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>if(localStorage.getItem("solvix-web-theme")==="dark")document.documentElement.classList.add("theme-dark");</script>
     <title>@ViewData["Title"] · @(currentCompany?.Name ?? "Solvix StockFlow")</title>
     @if (faviconUrl.Length > 0) { <link rel="icon" href="@faviconUrl" /> }
     <link rel="preconnect" href="https://fonts.googleapis.com" />

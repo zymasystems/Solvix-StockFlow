@@ -7,6 +7,8 @@
     var isAdmin = (await Authorization.AuthorizeAsync(User, Policies.WebAdmin)).Succeeded;
     var company = ViewData["CurrentCompany"] as Solvix.Contracts.Company;
     var logoUrl = Solvix.Contracts.CompanyBranding.SafeLogoUrl(company?.LogoUrl);
+    var companyIcon = Solvix.Contracts.CompanyBranding.WorkspaceIcon(company?.UiJson);
+    var companyTagline = Solvix.Contracts.CompanyBranding.WorkspaceTagline(company?.UiJson);
     var items = new[]
     {
         ("Dashboard", "Overview", "dashboard"),
@@ -21,8 +23,8 @@
 }
 <a class="brand" asp-controller="Dashboard" asp-action="Index" aria-label="@(company?.Name ?? "Solvix") workspace overview">
     @if (logoUrl.Length > 0) { <img class="brand-logo business-logo" src="@logoUrl" alt="" /> }
-    else { <span class="brand-mark"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span></span> }
-    <span class="brand-copy"><strong>@(company?.Name ?? "Solvix")</strong><small>STOCKFLOW WORKSPACE</small></span>
+    else { <span class="brand-mark"><span class="material-symbols-outlined" aria-hidden="true">@companyIcon</span></span> }
+    <span class="brand-copy"><strong>@(company?.Name ?? "Solvix")</strong><small>@(companyTagline.Length > 0 ? companyTagline : "STOCKFLOW WORKSPACE")</small></span>
 </a>
 <p class="nav-heading">Your workspace</p>
 <nav aria-label="Workspace navigation">
@@ -42,12 +44,9 @@
 }
 </nav>
 <div class="sidebar-bottom">
-    @if (canManageCompany)
-    {
-        <a class="nav-item sidebar-settings @(controller == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index" aria-current="@(controller == "Settings" ? "page" : null)">
-            <span class="material-symbols-outlined nav-icon" aria-hidden="true">settings</span><span>Settings</span>
-        </a>
-    }
+    <a class="nav-item sidebar-settings @(controller == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index" aria-current="@(controller == "Settings" ? "page" : null)">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">settings</span><span>Settings</span>
+    </a>
     <span class="role-badge"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>@(isAdmin ? "Administrator" : "Staff")</span>
     <p>One place for your inventory.</p>
 </div>

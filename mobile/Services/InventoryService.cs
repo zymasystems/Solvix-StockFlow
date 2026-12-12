@@ -477,6 +477,8 @@ public sealed class InventoryService : IDisposable
             company.Phone,
             company.Address,
             company.Icon,
+            company.AccentColor,
+            company.Tagline,
             company.ThemeColor,
             company.AccentClass,
             company.Color,
