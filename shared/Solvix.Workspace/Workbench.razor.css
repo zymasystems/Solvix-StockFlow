@@ -397,6 +397,116 @@
     }
 }
 
+@media screen {
+    html.theme-dark .connected {
+        color: #e7e8e9;
+        background: #171819;
+    }
+
+    html.theme-dark .connected header,
+    html.theme-dark .connected nav,
+    html.theme-dark .connected section,
+    html.theme-dark .connected details,
+    html.theme-dark .connected article {
+        border-color: #37393c;
+        background: #202224;
+        color: #e7e8e9;
+        box-shadow: none;
+    }
+
+    html.theme-dark .connected .connected-brand h1,
+    html.theme-dark .connected h2,
+    html.theme-dark .connected h3,
+    html.theme-dark .connected .kpis strong {
+        color: #e7e8e9;
+    }
+
+    html.theme-dark .connected .connected-brand p,
+    html.theme-dark .connected p:not(.error):not(.notice),
+    html.theme-dark .connected label,
+    html.theme-dark .connected .kpis article,
+    html.theme-dark .connected footer {
+        color: #b6bbbe;
+    }
+
+    html.theme-dark .connected nav button,
+    html.theme-dark .connected nav a {
+        color: #c1c5c7;
+    }
+
+    html.theme-dark .connected nav a:hover {
+        background: #292b2e;
+    }
+
+    html.theme-dark .connected nav :is(button, a).active {
+        background: color-mix(in srgb, var(--company-brand) 28%, #202224);
+        color: #f4f4f5;
+    }
+
+    html.theme-dark .connected input:not([type="checkbox"]):not([type="file"]):not([type="color"]),
+    html.theme-dark .connected select {
+        border-color: #484b4e;
+        background: #292b2e;
+        color: #e7e8e9;
+    }
+
+    html.theme-dark .connected input::placeholder {
+        color: #92989c;
+    }
+
+    html.theme-dark .connected details[open] summary,
+    html.theme-dark .connected th,
+    html.theme-dark .connected td,
+    html.theme-dark .connected fieldset {
+        border-color: #414447;
+    }
+
+    html.theme-dark .connected details summary,
+    html.theme-dark .connected legend {
+        color: #d5d8da;
+    }
+
+    html.theme-dark .connected th {
+        background: #292b2e;
+        color: #b6bbbe;
+    }
+
+    html.theme-dark .connected tbody tr:hover {
+        background: #292b2e;
+    }
+
+    html.theme-dark .connected button.secondary-button {
+        border-color: #45484b;
+        background: #292b2e;
+        color: #e7e8e9;
+    }
+
+    html.theme-dark .connected button.sign-out-button {
+        background: #382321;
+        color: #ffc7c1;
+    }
+
+    html.theme-dark .connected .notice {
+        border-color: #365b46;
+        background: #203229;
+        color: #a9e2bc;
+    }
+
+    html.theme-dark .connected .error {
+        border-color: #70403d;
+        background: #382321;
+        color: #ffc7c1;
+    }
+
+    html.theme-dark .connected .secondary-button:focus-visible,
+    html.theme-dark .connected a:focus-visible,
+    html.theme-dark .connected button:focus-visible,
+    html.theme-dark .connected input:focus-visible,
+    html.theme-dark .connected select:focus-visible {
+        outline-color: #f4f4f5;
+    }
+}
+
 @media print {
     .no-print,
     .connected > section:not(.manifest) {

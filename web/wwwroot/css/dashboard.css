@@ -481,3 +481,34 @@ html.theme-dark .app-shell .settings-scope { border-color:#414447;background:#29
  .profile-settings-grid { grid-template-columns:1fr;gap:16px }
  .profile-settings-preview { grid-row:1 }
 }
+
+html.theme-dark .app-shell .nav-item.active { background:color-mix(in srgb,var(--brand-accent,#4f46e5) 26%,#1e2022);color:#f4f4f5 }
+html.theme-dark .app-shell .button:not(.primary):not(.danger) { border-color:#45484b;background:#292b2e;color:#e7e8e9 }
+html.theme-dark .app-shell .button:not(.primary):not(.danger):hover { background:#34373a;color:#fff }
+html.theme-dark .app-shell .field label,
+html.theme-dark .app-shell .company-disclosure>summary,
+html.theme-dark .app-shell .company-member-form legend { color:#d5d8da }
+html.theme-dark .app-shell .field input:not([type="checkbox"]):not([type="file"]):not([type="color"]),
+html.theme-dark .app-shell .field select,
+html.theme-dark .app-shell .field textarea { border-color:#484b4e;background:#292b2e;color:#e7e8e9 }
+html.theme-dark .app-shell .field input[type="file"] { border-color:#484b4e;background:#252729;color:#d9dcde }
+html.theme-dark .app-shell .field input::placeholder,
+html.theme-dark .app-shell .field textarea::placeholder { color:#92989c }
+html.theme-dark .app-shell .company-disclosure { border-color:#3c3f42;background:#202224 }
+html.theme-dark .app-shell .company-disclosure>summary { background:#292b2e }
+html.theme-dark .app-shell .company-disclosure[open]>summary,
+html.theme-dark .app-shell .company-member-form { border-color:#3b3e41 }
+html.theme-dark .app-shell .company-member-form h3 { color:#e7e8e9 }
+html.theme-dark .app-shell .company-member-form>p,
+html.theme-dark .app-shell .company-member-form fieldset label { color:#b6bbbe }
+html.theme-dark .app-shell .company-member-form fieldset { border-color:#414447 }
+html.theme-dark .app-shell .notice:not(.error):not(.success),
+html.theme-dark .app-shell .validation-summary-errors { border-color:#414447;background:#292b2e;color:#d5d8da }
+html.theme-dark .app-shell .notice.error { border-color:#70403d;background:#382321;color:#ffc7c1 }
+html.theme-dark .app-shell .notice.success { border-color:#365b46;background:#203229;color:#a9e2bc }
+html.theme-dark .app-shell .badge.good { background:#203b2e;color:#a9e2bc }
+html.theme-dark .app-shell .badge.warning { background:#3a3020;color:#ffdf9a }
+html.theme-dark .app-shell .badge.danger { background:#3a2424;color:#ffc7c1 }
+html.theme-dark .app-shell .role-badge { border:1px solid #414447;background:#292b2e;color:#d5d8da }
+html.theme-dark .app-shell .form-actions,
+html.theme-dark .app-shell .company-delete-actions { border-color:#37393c }
