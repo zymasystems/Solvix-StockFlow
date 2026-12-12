@@ -20,24 +20,26 @@ public static class MauiProgram
             new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
             { Timeout = TimeSpan.FromSeconds(30) },
             sp.GetRequiredService<IRefreshTokenStore>(), FirebaseAuthOptionsLoader.LoadAsync));
+        builder.Services.AddSingleton(sp => new BackendServerSettings(async ct =>
+        {
+            try
+            {
+                using var stream = await FileSystem.OpenAppPackageFileAsync("appsettings.json");
+                return await ApiSettings.LoadAsync(stream, ct);
+            }
+            catch (IOException)
+            {
+                throw new ApiException("The packaged appsettings.json could not be read. Check its MauiAsset entry and rebuild the app.");
+            }
+        }));
         builder.Services.AddSingleton<ApiService>(sp =>
         {
             var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
             { Timeout = TimeSpan.FromSeconds(30) };
             http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
             return new ApiService(http, sp.GetRequiredService<IFirebaseAuthService>(),
-                sp.GetRequiredService<ConnectionService>(), async ct =>
-                {
-                    try
-                    {
-                        using var stream = await FileSystem.OpenAppPackageFileAsync("appsettings.json");
-                        return await ApiSettings.LoadAsync(stream, ct);
-                    }
-                    catch (IOException)
-                    {
-                        throw new ApiException("The packaged appsettings.json could not be read. Check its MauiAsset entry and rebuild the app.");
-                    }
-                });
+                sp.GetRequiredService<ConnectionService>(),
+                sp.GetRequiredService<BackendServerSettings>().GetBaseAddressAsync);
         });
         builder.Services.AddSingleton<MobileAuthCoordinator>();
         builder.Services.AddScoped<IWorkspaceClient, MobileWorkspaceClient>();

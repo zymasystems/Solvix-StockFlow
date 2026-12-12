@@ -4,11 +4,27 @@
 @inject IJSRuntime JS
 @inject InventoryService Inventory
 @inject SessionState Session
+@inject BackendServerSettings BackendServers
+@inject Solvix.Sims.Services.Authentication.MobileAuthCoordinator Auth
+@inject NavigationManager Nav
 
 <div class="page-stack">
     <section class="page-heading-card">
         <div><span class="eyebrow">PREFERENCES</span><h1>Settings</h1><p>Make your company workspace comfortable to use.</p></div>
         <span class="material-symbols-outlined page-heading-icon">tune</span>
+    </section>
+
+    <section class="settings-card server-settings-card">
+        <div class="settings-section-title"><span class="material-symbols-outlined">dns</span><div><h2>Business server</h2><p>Connect this device to the web workspace hosted for your business.</p></div></div>
+        <label class="server-settings-field" for="businessServerAddress">Server website or IP address
+            <input id="businessServerAddress" type="url" @bind="serverAddress" @bind:event="oninput" autocomplete="url" placeholder="https://inventory.example.com" />
+        </label>
+        <p class="server-address-help">Use a reachable HTTPS address with a trusted certificate. Saving a different server signs you out before reconnecting.</p>
+        @if (!string.IsNullOrWhiteSpace(serverMessage))
+        {
+            <p class="server-address-message" role="status">@serverMessage</p>
+        }
+        <div class="settings-save-row"><span></span><button type="button" @onclick="SaveServerAddress">Save server address</button></div>
     </section>
 
     <section class="settings-card">
@@ -48,13 +64,37 @@
 </div>
 
 @code {
-    string theme = "light", companyName = "", companyPhone = "", companyAddress = "", defaultWarehouse = "", savedMessage = "", notificationMessage = "";
+    string theme = "light", companyName = "", companyPhone = "", companyAddress = "", defaultWarehouse = "", savedMessage = "", notificationMessage = "", serverAddress = "";
+    string? serverMessage;
     bool lowStockAlerts = true, dailySummary, inboundAlerts = true, outboundAlerts = true, dispatchAlerts = true;
     protected override void OnInitialized()
     {
         companyName = Inventory.CurrentCompany.Name; companyPhone = Inventory.CurrentCompany.Phone; companyAddress = Inventory.CurrentCompany.Address; defaultWarehouse = Inventory.CurrentCompany.DefaultSite;
         lowStockAlerts = Session.LowStockAlertsEnabled; dailySummary = Session.DailySummaryEnabled;
         inboundAlerts = Session.InboundApprovalNotificationsEnabled; outboundAlerts = Session.OutboundApprovalNotificationsEnabled; dispatchAlerts = Session.DispatchCompletionNotificationsEnabled;
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        try { serverAddress = (await BackendServers.GetBaseAddressAsync()).AbsoluteUri.TrimEnd('/'); }
+        catch (ApiException ex) { serverMessage = ex.Message; }
+    }
+    async Task SaveServerAddress()
+    {
+        try
+        {
+            var currentAddress = await BackendServers.GetBaseAddressAsync();
+            var newAddress = ApiSettings.ParseBaseAddress(serverAddress);
+            if (currentAddress == newAddress)
+            {
+                serverMessage = "This server address is already in use.";
+                return;
+            }
+            await Auth.SignOutAsync();
+            BackendServers.Save(newAddress.AbsoluteUri);
+            serverAddress = newAddress.AbsoluteUri.TrimEnd('/');
+            Nav.NavigateTo("/login", replace: true);
+        }
+        catch (ApiException ex) { serverMessage = ex.Message; }
     }
     async Task SaveWorkspaceSettings()
     {

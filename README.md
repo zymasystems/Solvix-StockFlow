@@ -233,7 +233,7 @@ Run it behind a TLS reverse proxy with WebSockets enabled, because the workspace
 
 ### How it connects
 
-- The pages and models are the original mobile design. `InventoryService` adapts them to asynchronous calls through `MobileWorkspaceClient`, `ApiService` and the shared `IWorkspaceClient` contract.
+- `InventoryService` adapts mobile pages and models to asynchronous calls through `MobileWorkspaceClient`, `ApiService` and the shared `IWorkspaceClient` contract. The app includes mobile-friendly navigation and lets each business configure its HTTPS server address before sign-in.
 - Only the refresh token of a remembered session is stored in platform SecureStorage. ID tokens stay in memory and are refreshed before expiry. The app starts signed out and verifies the backend identity before showing protected pages.
 - `GET` requests that fail on the network, or with 429, 502, 503 or 504, are retried up to three attempts in total. Writes are never retried automatically, so resubmit an uncertain write with the same unchanged body and `RequestId`.
 - A `401` clears authentication. A `403` means access was denied and does not sign the user out. If the app is offline it shows an error instead of pretending an operation succeeded.
@@ -243,7 +243,7 @@ Run it behind a TLS reverse proxy with WebSockets enabled, because the workspace
 ### Configure
 
 1. Put the same public Firebase project ID and web API key in `mobile/authsettings.json`.
-2. Set `Solvix:Api:BaseUrl` in `mobile/appsettings.json` to your backend’s **HTTPS** address with a trailing slash. A phone or emulator cannot reach your computer through `localhost`, so use a reachable HTTPS host or tunnel with a trusted certificate.
+2. `Solvix:Api:BaseUrl` in `mobile/appsettings.json` is the packaged default. Businesses may enter their own HTTPS website or IP address on the sign-in screen; it is saved on the device and can later be changed in Settings. A phone or emulator cannot reach your computer through `localhost`, so use a reachable HTTPS host or tunnel with a trusted certificate.
 3. Rebuild, because both files are packaged into the app.
 
 The Firebase web API key identifies the project and is safe to ship. Never put a service-account or Admin SDK key in the app.
@@ -291,7 +291,7 @@ npm install
 npm run build   # or: npm run watch
 ```
 
-`tools/verify-mobile-ui.py` guards the original mobile design. It compares the visible markup of the supplied components and assets with `mobile/ui-baseline.json`, so handler code can change but visual markup cannot change by accident. Updating the baseline is a deliberate design decision, and the script never rewrites it.
+`tools/verify-mobile-ui.py` guards the mobile presentation by comparing visible component markup and visual assets with `mobile/ui-baseline.json`. Update that baseline manually only for intentional design changes; the script never rewrites it.
 
 ## Tests and CI
 

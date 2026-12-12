@@ -140,6 +140,24 @@ public sealed class ApiServiceTests
     }
 
     [Fact]
+    public async Task DeferredSettingsUsesTheLatestBusinessServerAddress()
+    {
+        var address = new Uri("https://first.example/");
+        var handler = new Handler((request, _) =>
+        {
+            Assert.Equal(new Uri(address, "api/items"), request.RequestUri);
+            return Json(HttpStatusCode.OK, "[]");
+        });
+        var client = new ApiService(new HttpClient(handler), new Auth(), new Online(), _ => Task.FromResult(address));
+
+        await client.GetAsync<string[]>("api/items", TestContext.Current.CancellationToken);
+        address = new Uri("https://second.example/");
+        await client.GetAsync<string[]>("api/items", TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, handler.Calls);
+    }
+
+    [Fact]
     public async Task DeferredInsecureAddressCannotReceiveToken()
     {
         var auth = new Auth();

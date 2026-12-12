@@ -29,4 +29,23 @@ public sealed class ApiSettingsTests
         var address = await ApiSettings.LoadAsync(stream);
         Assert.Equal("https://example.test/solvix/", address.AbsoluteUri);
     }
+
+    [Theory]
+    [InlineData("inventory.example.com", "https://inventory.example.com/")]
+    [InlineData("https://192.168.1.20:8443/stockflow", "https://192.168.1.20:8443/stockflow/")]
+    public void ServerAddressAcceptsSecureWebsitesAndIps(string input, string expected)
+    {
+        Assert.Equal(expected, ApiSettings.ParseBaseAddress(input).AbsoluteUri);
+    }
+
+    [Theory]
+    [InlineData("http://inventory.example.com")]
+    [InlineData("https://user:password@example.com")]
+    [InlineData("https://example.com/?token=secret")]
+    [InlineData("https://example.com/#fragment")]
+    [InlineData("")]
+    public void ServerAddressRejectsInsecureOrCredentialBearingValues(string input)
+    {
+        Assert.Throws<ApiException>(() => ApiSettings.ParseBaseAddress(input));
+    }
 }
